@@ -277,19 +277,23 @@ function setLanguage(language) {
   languageMeta.content = content[isFeedbackPage ? "feedbackMetaDescription" : "metaDescription"];
 
   document.querySelectorAll("[data-i18n]").forEach((element) => {
-    element.innerHTML = content[element.dataset.i18n];
+    const translated = content[element.dataset.i18n];
+    if (typeof translated === "string") element.innerHTML = translated;
   });
 
   document.querySelectorAll("[data-i18n-aria-label]").forEach((element) => {
-    element.setAttribute("aria-label", content[element.dataset.i18nAriaLabel]);
+    const label = content[element.dataset.i18nAriaLabel];
+    if (typeof label === "string") element.setAttribute("aria-label", label);
   });
 
   document.querySelectorAll("[data-i18n-alt]").forEach((element) => {
-    element.alt = content[element.dataset.i18nAlt];
+    const alt = content[element.dataset.i18nAlt];
+    if (typeof alt === "string") element.alt = alt;
   });
 
   document.querySelectorAll("[data-i18n-content]").forEach((element) => {
-    element.content = content[element.dataset.i18nContent];
+    const value = content[element.dataset.i18nContent];
+    if (typeof value === "string") element.content = value;
   });
 
   document.querySelectorAll("a[data-lang-link]").forEach((link) => {
