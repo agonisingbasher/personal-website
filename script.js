@@ -225,40 +225,40 @@ Object.assign(translations["fr"], {"filterAll":"Tous","filterPorts":"Portages","
 // Sponsor panel strings, matching the portfolio's existing four languages.
 Object.assign(translations["pt-BR"], {
   sponsorEyebrow: "PARCERIA / PATROCÍNIO",
-  sponsorKicker: "PARCEIRO DAS LIVES",
+  sponsorKicker: "PARCEIRO DO PORTFÓLIO",
   sponsorBrandSub: "Planejamento para seus próximos objetivos.",
-  sponsorOffer: "Veio pelas lives do Felipe? Consulte um desconto especial no seu consórcio.",
-  sponsorDescription: "Entre em contato com o Tomás pelo Instagram e diga que conheceu pela live do Felipe para consultar as condições disponíveis.",
+  sponsorOffer: "Conheceu meus projetos? Consulte um desconto especial no seu consórcio.",
+  sponsorDescription: "Entre em contato com o Tomás pelo Instagram e diga que veio pelo portfólio do Felipe para consultar as condições disponíveis.",
   sponsorCTA: "Conversar no Instagram ↗",
   sponsorLinkLabel: "Conversar com Tomás no Instagram sobre consórcio",
   sponsorDisclaimer: "Publicidade. Descontos e condições sujeitos à confirmação com o consultor. Consórcio não garante contemplação imediata."
 });
 Object.assign(translations["en"], {
   sponsorEyebrow: "PARTNERSHIP / SPONSORSHIP",
-  sponsorKicker: "LIVE STREAM PARTNER",
+  sponsorKicker: "PORTFOLIO PARTNER",
   sponsorBrandSub: "Planning for your next goals.",
-  sponsorOffer: "Found us through Felipe's streams? Ask about a special discount on your consortium plan.",
-  sponsorDescription: "Contact Tomás on Instagram and mention Felipe's livestream to ask about available terms.",
+  sponsorOffer: "Found Felipe's projects? Ask about a special discount on your consortium plan.",
+  sponsorDescription: "Contact Tomás on Instagram and mention Felipe's portfolio to ask about available terms.",
   sponsorCTA: "Chat on Instagram ↗",
   sponsorLinkLabel: "Talk to Tomás on Instagram about consortium plans",
   sponsorDisclaimer: "Advertisement. Discounts and conditions must be confirmed with the consultant. Consortium plans do not guarantee immediate award."
 });
 Object.assign(translations["es"], {
   sponsorEyebrow: "COLABORACIÓN / PATROCINIO",
-  sponsorKicker: "COLABORADOR DE LOS DIRECTOS",
+  sponsorKicker: "COLABORADOR DEL PORTAFOLIO",
   sponsorBrandSub: "Planificación para tus próximos objetivos.",
-  sponsorOffer: "¿Vienes de los directos de Felipe? Consulta un descuento especial en tu consorcio.",
-  sponsorDescription: "Contacta con Tomás por Instagram y menciona los directos de Felipe para consultar las condiciones disponibles.",
+  sponsorOffer: "¿Conociste los proyectos de Felipe? Consulta un descuento especial en tu consorcio.",
+  sponsorDescription: "Contacta con Tomás por Instagram y menciona el portafolio de Felipe para consultar las condiciones disponibles.",
   sponsorCTA: "Hablar por Instagram ↗",
   sponsorLinkLabel: "Hablar con Tomás en Instagram sobre consorcios",
   sponsorDisclaimer: "Publicidad. Descuentos y condiciones sujetos a confirmación con el asesor. El consorcio no garantiza adjudicación inmediata."
 });
 Object.assign(translations["fr"], {
   sponsorEyebrow: "PARTENARIAT / SPONSORING",
-  sponsorKicker: "PARTENAIRE DES LIVES",
+  sponsorKicker: "PARTENAIRE DU PORTFOLIO",
   sponsorBrandSub: "Planifiez vos prochains objectifs.",
-  sponsorOffer: "Vous venez des lives de Felipe ? Renseignez-vous sur une remise spéciale pour votre consórcio.",
-  sponsorDescription: "Contactez Tomás sur Instagram et mentionnez les lives de Felipe pour connaître les conditions proposées.",
+  sponsorOffer: "Vous avez découvert les projets de Felipe ? Renseignez-vous sur une remise spéciale pour votre consórcio.",
+  sponsorDescription: "Contactez Tomás sur Instagram et mentionnez le portfolio de Felipe pour connaître les conditions proposées.",
   sponsorCTA: "Contacter sur Instagram ↗",
   sponsorLinkLabel: "Contacter Tomás sur Instagram au sujet du consórcio",
   sponsorDisclaimer: "Publicité. Remises et conditions à confirmer auprès du conseiller. Un consórcio ne garantit pas une attribution immédiate."
