@@ -279,3 +279,24 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 @media(max-width:760px){.project-filter-bar{flex-direction:column;align-items:flex-start;gap:12px;margin:0 0 20px;padding-bottom:14px}.project-filters{width:100%;gap:7px}.project-filter{flex:1 1 calc(50% - 7px);justify-content:flex-start;padding:10px;min-width:0}.filter-count{margin-left:auto}}
 @media(max-width:350px){.project-filter{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.project-filter{transition:none}}
+
+/* Sponsored partner section before the biography */
+.sponsor{background:#101d28;color:#f2f7fa}
+.sponsor-heading{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.sponsor-heading .eyebrow{color:#90cde0;margin:0}
+.sponsor-accent{height:1px;background:linear-gradient(90deg,#66d9f7,transparent);flex:1}
+.sponsor-card{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,64px);align-items:center;padding:clamp(26px,5vw,58px);border:1px solid #6dcde43d;border-radius:14px;background:radial-gradient(circle at 0 0,#267a9650,transparent 55%),#172c39;box-shadow:0 20px 48px #030d1625}
+.sponsor-brand{display:flex;align-items:center;gap:18px;min-width:0}
+.sponsor-mark{display:grid;place-items:center;flex:none;width:72px;height:72px;border:2px solid #6dd5eb;border-radius:16px;font:800 2.7rem var(--sans);color:#c9f3fa;background:#0c2737}
+.sponsor-kicker{margin:0 0 8px;color:#87cfe0;font:600 .64rem var(--mono);letter-spacing:.15em}
+.sponsor-brand h2{margin:0;font-size:clamp(2rem,4vw,3rem);letter-spacing:-.055em;color:#fff;overflow-wrap:anywhere}
+.sponsor-brand-subtitle{margin:10px 0 0;color:#a8c1ca;line-height:1.6;font-size:.9rem}
+.sponsor-offer{border-left:1px solid #8bcee64d;padding-left:clamp(24px,4vw,48px)}
+.sponsor-offer h3{margin:0 0 13px;color:#fff;font-size:clamp(1.25rem,2.2vw,1.75rem);line-height:1.3;letter-spacing:-.025em}
+.sponsor-offer>p{line-height:1.65;color:#c5d7de;font-size:.92rem}
+.sponsor-cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;margin-top:12px;padding:12px 22px;border-radius:5px;background:#8fe8f6;color:#0d2531!important;text-decoration:none;font:700 .85rem var(--sans);transition:transform .2s,background .2s}
+.sponsor-cta:hover{background:#c7f5fc;transform:translateY(-2px)}
+.sponsor-cta:focus-visible{outline:3px solid #fff;outline-offset:4px}
+.sponsor-offer .sponsor-disclaimer{font-size:.7rem;color:#91abb8;margin:14px 0 0}
+@media(max-width:760px){.sponsor-card{grid-template-columns:1fr}.sponsor-offer{border-left:0;border-top:1px solid #8bcee64d;padding-left:0;padding-top:24px}.sponsor-mark{width:58px;height:58px;font-size:2.1rem}.sponsor-cta{width:100%}}
+@media(prefers-reduced-motion:reduce){.sponsor-cta{transition:none}.sponsor-cta:hover{transform:none}}
