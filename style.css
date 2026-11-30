@@ -300,3 +300,7 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 .sponsor-offer .sponsor-disclaimer{font-size:.7rem;color:#91abb8;margin:14px 0 0}
 @media(max-width:760px){.sponsor-card{grid-template-columns:1fr}.sponsor-offer{border-left:0;border-top:1px solid #8bcee64d;padding-left:0;padding-top:24px}.sponsor-mark{width:58px;height:58px;font-size:2.1rem}.sponsor-cta{width:100%}}
 @media(prefers-reduced-motion:reduce){.sponsor-cta{transition:none}.sponsor-cta:hover{transform:none}}
+
+/* Ademicon brand artwork inside sponsor card */
+.sponsor-logo{display:block;flex:none;width:112px;height:96px;object-fit:contain;border-radius:9px;background:#cf3026;box-shadow:0 8px 25px #030d162e}
+@media(max-width:600px){.sponsor-logo{width:90px;height:80px}.sponsor-brand{gap:13px}}
