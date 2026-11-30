@@ -304,3 +304,20 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 /* Ademicon brand artwork inside sponsor card */
 .sponsor-logo{display:block;flex:none;width:112px;height:96px;object-fit:contain;border-radius:9px;background:#cf3026;box-shadow:0 8px 25px #030d162e}
 @media(max-width:600px){.sponsor-logo{width:90px;height:80px}.sponsor-brand{gap:13px}}
+
+/* Light Ademicon sponsorship card on the portfolio (2026-11-30) */
+.sponsor{background:#f5f8f9;color:#17212a}
+.sponsor-heading .eyebrow{color:#9b3632}
+.sponsor-accent{background:linear-gradient(90deg,#bd4540,transparent)}
+.sponsor-card{background:#fff;border-color:#dee6e8;box-shadow:0 14px 42px #19283014}
+.sponsor-kicker{color:#a43b35}
+.sponsor-brand h2{color:#17212a}
+.sponsor-brand .heading-period{color:#bb3d34}
+.sponsor-brand-subtitle{color:#53636d}
+.sponsor-offer{border-left-color:#dae4e8}
+.sponsor-offer h3{color:#202e36}
+.sponsor-offer>p{color:#52626d}
+.sponsor-cta{background:#ad2720;color:#fff!important}
+.sponsor-cta:hover{background:#852017}
+.sponsor-offer .sponsor-disclaimer{color:#647780}
+@media(max-width:760px){.sponsor-offer{border-top-color:#dae4e8}}
