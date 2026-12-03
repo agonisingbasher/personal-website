@@ -1,0 +1,43 @@
+# SETLIST — hub de turnês em tempo real
+
+Projeto demonstrativo de portfólio, criado por Felipe Alexandre. Todos os artistas, shows e títulos de músicas são fictícios. Nenhuma música ou arte oficial é usada.
+
+## Arquitetura
+
+```text
+Navegador React + TypeScript
+        ↓
+Next.js App Router / Route Handlers (BFF)
+        ↓
+API Go net/http + dados em memória + SSE
+```
+
+O Go mantém os dados e os votos concorrentes sob `sync.RWMutex`, valida entradas, aplica um voto por IP a cada 10 segundos por show e publica cada atualização para assinantes SSE. O Next.js é a camada intermediária: protege a URL da API, limita o tempo das chamadas e transmite o stream ao navegador. O React gerencia voto, ranking e check-in interativos. Reiniciar a API restaura os dados fictícios iniciais.
+
+## Rodar
+
+```bash
+docker compose up --build
+```
+
+Abra `http://localhost:3000/pt`. Idiomas: `/pt`, `/en`, `/es` e `/fr`. API: `http://localhost:8080/healthz`.
+
+Para desenvolvimento sem Docker: execute `go run ./cmd/server` dentro de `api`; depois `npm install` e `npm run dev` dentro de `web`, com `API_URL=http://localhost:8080`.
+
+## API
+
+| Método | Rota | Função |
+| --- | --- | --- |
+| GET | `/healthz` | Saúde |
+| GET | `/shows` | Lista de shows |
+| GET | `/shows/{id}` | Show e candidatas |
+| POST | `/shows/{id}/vote` | Voto, `{"songId":"luzes"}` |
+| GET | `/shows/{id}/live` | Ranking em SSE |
+| POST | `/shows/{id}/checkin` | Presença, `{"name":"Ana","vibe":"indie"}` |
+| GET | `/stats` | Votos e vibes |
+
+Teste da API: `cd api && go test ./...`. Build do front: `cd web && npm install && npm run build`.
+
+## Implantação
+
+Hospede a API Go em Render ou Fly.io com Docker e configure o serviço web na Vercel com diretório raiz `setlist/web` e `API_URL` apontando para a URL HTTPS pública da API. GitHub Pages hospeda páginas estáticas e, por isso, não executa a API Go nem o Next.js com Route Handlers. Publicar somente esta pasta no GitHub não cria uma demonstração funcional online.
