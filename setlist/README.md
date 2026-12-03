@@ -4,11 +4,11 @@ Projeto demonstrativo de portfólio, criado por Felipe Alexandre em **02/12/2026
 
 ## Prévia publicada
 
-A página `index.html` deste diretório é uma demonstração interativa compatível com GitHub Pages. Nela, votos e check-ins ficam somente no armazenamento do navegador e o limite de 10 segundos é aplicado localmente. Abra [a página SETLIST](https://agonisingbasher.github.io/personal-website/setlist/index.html). A aplicação Go + Next.js abaixo é a versão com API e SSE de verdade, para executar localmente ou em hospedagem de serviços.
+A demonstração estática em `demo/index.html` é uma demonstração interativa compatível com GitHub Pages. Nela, votos e check-ins ficam somente no armazenamento do navegador e o limite de 10 segundos é aplicado localmente. Abra [a página SETLIST](https://agonisingbasher.github.io/personal-website/setlist/demo/). A aplicação Go + Next.js abaixo é a versão com API e SSE de verdade, para executar localmente ou em hospedagem de serviços.
 
 A prévia agora inclui oito shows fictícios, filtros por gênero/cidade/status e ordenação refletidos na URL, contagem regressiva, faixa de destaques simulada, sintetizador gerado pelo navegador, apresentação da arquitetura, dados do show, mural de check-in, compartilhamento e painel com indicadores e ranking global. O selo **MODO DEMO** identifica o comportamento simulado. Os dados da prévia não são compartilhados entre visitantes.
 
-As páginas [Apoiar o SETLIST](https://agonisingbasher.github.io/personal-website/setlist/support.html) e [Sobre o SETLIST](https://agonisingbasher.github.io/personal-website/setlist/site-development.html) apresentam o apoio, a autoria e a ficha técnica no mesmo visual do projeto. O botão de retorno leva à seção de projetos do portfólio.
+As páginas [Apoiar o SETLIST](https://agonisingbasher.github.io/personal-website/setlist/demo/support.html) e [Sobre o SETLIST](https://agonisingbasher.github.io/personal-website/setlist/demo/site-development.html) apresentam o apoio, a autoria e a ficha técnica no mesmo visual do projeto. O botão de retorno leva à seção de projetos do portfólio.
 
 ## Arquitetura
 
@@ -53,3 +53,27 @@ Teste da API: `cd api && go test ./...`. Build do front: `cd web && npm install 
 ## Implantação
 
 Hospede a API Go em Render ou Fly.io com Docker e configure o serviço web na Vercel com diretório raiz `setlist/web` e `API_URL` apontando para a URL HTTPS pública da API. GitHub Pages hospeda páginas estáticas e, por isso, não executa a API Go nem o Next.js com Route Handlers. Publicar somente esta pasta no GitHub não cria uma demonstração funcional online.
+
+
+## Estrutura de diretórios
+
+```text
+setlist/
+├── api/                  # API Go
+├── web/                  # Aplicação Next.js + React
+├── demo/                 # Prévia estática para GitHub Pages
+│   ├── index.html
+│   ├── demo.css
+│   ├── demo.js
+│   ├── features.css
+│   ├── features.js
+│   ├── info.css
+│   ├── info.js
+│   ├── site-development.html
+│   └── support.html
+├── README.md
+├── docker-compose.yml
+└── ...
+```
+
+O caminho antigo `/setlist/index.html` permanece disponível e redireciona para `/setlist/demo/`.
