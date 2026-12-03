@@ -49,7 +49,7 @@ func (s *Store) RegisterUser(ctx context.Context, name, email, normalized string
 	if err != nil {
 		return false, err
 	}
-	err = tx.QueryRowContext(ctx, `INSERT INTO users(id,name,email,email_normalized,password_hash,status) VALUES($1,$2,$3,$4,NULL,'pending') ON CONFLICT(email_normalized) DO NOTHING RETURNING id::text`, userID, name, email, normalized).Scan(&userID)
+	err = tx.QueryRowContext(ctx, `INSERT INTO users(id,name,email,email_normalized,password_hash,status) VALUES($1,$2,$3,$4,NULL,'pending') ON CONFLICT(email_normalized) WHERE email_normalized IS NOT NULL DO NOTHING RETURNING id::text`, userID, name, email, normalized).Scan(&userID)
 	if errors.Is(err, sql.ErrNoRows) {
 		var verified bool
 		var status string
