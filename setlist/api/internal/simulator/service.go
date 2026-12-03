@@ -57,7 +57,9 @@ func (s *Service) Run(ctx context.Context) {
 			sleep(ctx, 5*time.Second)
 			continue
 		}
-		eligible := weightedChoice(s.random, config.Eligible)
+		counts, err := s.store.SimulatorVoteCounts(ctx)
+		if err != nil { log.Printf("simulator vote distribution: %v",err); sleep(ctx,5*time.Second); continue }
+		eligible := weightedChoiceWithCounts(s.random, config.Eligible, counts)
 		actor := actors[s.random.Intn(len(actors))]
 		_, err = s.store.CastVote(ctx, eligible.ShowID, eligible.SongID, models.VoteIdentity{ActorID: actor, Source: "simulated"})
 		if err != nil && !errors.Is(err, store.ErrVoteLimit) && !errors.Is(err, store.ErrVoteClosed) && !errors.Is(err, store.ErrSimulatorDisabled) && !errors.Is(err, store.ErrSimulatorQuota) && !errors.Is(err, store.ErrInvalid) && !errors.Is(err, store.ErrNotFound) {
@@ -84,6 +86,21 @@ func weightedChoice(r *rand.Rand, items []models.EligibleSong) models.EligibleSo
 		}
 	}
 	return items[len(items)-1]
+}
+
+// weightedChoiceWithCounts preserves configured weights while holding any song
+// below half of its show's active simulated votes whenever alternatives exist.
+// A one-song event is allowed to concentrate because no alternative is eligible.
+func weightedChoiceWithCounts(r *rand.Rand, items []models.EligibleSong, counts map[string]int) models.EligibleSong {
+	eligible := make([]models.EligibleSong,0,len(items))
+	for _, item := range items {
+		total:=0
+		for _, candidate := range items { if candidate.ShowID==item.ShowID { total+=counts[candidate.ShowID+":"+candidate.SongID] } }
+		threshold:=(total+1)/2
+		if counts[item.ShowID+":"+item.SongID] < threshold { eligible=append(eligible,item) }
+	}
+	if len(eligible)==0 { eligible=items }
+	return weightedChoice(r,eligible)
 }
 func sleep(ctx context.Context, d time.Duration) {
 	t := time.NewTimer(d)

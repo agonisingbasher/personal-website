@@ -18,3 +18,12 @@ func TestWeightedChoiceUsesEveryEligibleSong(t *testing.T) {
 		t.Fatalf("weighted results too concentrated or incorrect: %+v", counts)
 	}
 }
+
+func TestWeightedChoiceWithCountsPreventsOneSongDomination(t *testing.T) {
+	rng:=rand.New(rand.NewSource(19))
+	items:=[]models.EligibleSong{{ShowID:"aurora-001",SongID:"luzes",Weight:10},{ShowID:"aurora-001",SongID:"orbita",Weight:1},{ShowID:"aurora-001",SongID:"neon",Weight:1}}
+	counts:=map[string]int{}
+	for i:=0;i<300;i++ { pick:=weightedChoiceWithCounts(rng,items,counts);counts[pick.ShowID+":"+pick.SongID]++ }
+	if counts["aurora-001:luzes"]>=151 { t.Fatalf("one song dominated simulated votes: %+v",counts) }
+	if counts["aurora-001:orbita"]==0||counts["aurora-001:neon"]==0 { t.Fatalf("weighted selection ignored eligible alternatives: %+v",counts) }
+}

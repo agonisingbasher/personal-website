@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"setlist/api/internal/auth"
 	"setlist/api/internal/models"
 	"setlist/api/internal/sse"
 	"setlist/api/internal/store"
@@ -24,6 +25,8 @@ type API struct {
 	AdminToken   string
 	CookieSecure bool
 	PublicOrigin string
+	Auth         *auth.Service
+	SimulatorAllowed bool
 }
 
 func New(st *store.Store, hub *sse.Hub, adminToken string, cookieSecure bool, publicOrigin string) *API {
@@ -85,6 +88,18 @@ func (a *API) Router() http.Handler {
 	})
 	mux.HandleFunc("POST /shows/{id}/vote", a.vote)
 	mux.HandleFunc("POST /shows/{id}/checkin", a.checkin)
+	mux.HandleFunc("POST /auth/register", a.register)
+	mux.HandleFunc("POST /auth/login", a.login)
+	mux.HandleFunc("POST /auth/logout", a.logout)
+	mux.HandleFunc("POST /auth/verify-email", a.verifyEmail)
+	mux.HandleFunc("POST /auth/password/forgot", a.forgotPassword)
+	mux.HandleFunc("POST /auth/password/reset", a.resetPassword)
+	mux.HandleFunc("GET /auth/me", a.me)
+	mux.HandleFunc("PATCH /auth/profile", a.profile)
+	mux.HandleFunc("POST /auth/email/change", a.requestEmailChange)
+	mux.HandleFunc("POST /auth/email/change/confirm", a.confirmEmailChange)
+	mux.HandleFunc("GET /auth/sessions", a.sessions)
+	mux.HandleFunc("DELETE /auth/sessions/{id}", a.revokeSession)
 	mux.HandleFunc("GET /shows/{id}/live", a.live)
 	mux.HandleFunc("GET /shows/{id}/timeline", func(w http.ResponseWriter, r *http.Request) {
 		v, err := a.Store.Timeline(r.Context(), r.PathValue("id"))
@@ -110,6 +125,7 @@ func (a *API) Router() http.Handler {
 		}
 		jsonResponse(w, 200, v)
 	})
+	mux.HandleFunc("GET /activity/live", a.liveActivity)
 	mux.HandleFunc("GET /stats", func(w http.ResponseWriter, r *http.Request) {
 		v, err := a.Store.Stats(r.Context())
 		if err != nil {
@@ -129,6 +145,8 @@ func (a *API) Router() http.Handler {
 		}
 		jsonResponse(w, 200, v)
 	})
+	mux.HandleFunc("GET /admin/shows", a.adminShows)
+	mux.HandleFunc("PATCH /admin/shows/{id}", a.updateAdminShow)
 	mux.HandleFunc("PUT /admin/simulator", a.updateSimulator)
 	mux.HandleFunc("DELETE /admin/simulator/votes", a.clearSimulated)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -143,7 +161,7 @@ func (a *API) Router() http.Handler {
 				failure(w, 403, "origin not allowed")
 				return
 			}
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization, Last-Event-ID")
 			w.WriteHeader(204)
 			return
@@ -151,6 +169,12 @@ func (a *API) Router() http.Handler {
 		if origin != "" && a.PublicOrigin != "" && origin != a.PublicOrigin && r.Method != "GET" {
 			failure(w, 403, "origin not allowed")
 			return
+		}
+		if a.PublicOrigin != "" && r.Method != "GET" && r.Method != "HEAD" && r.Method != "OPTIONS" {
+			if _, err := r.Cookie("setlist_session"); err == nil && (origin == "" || origin != a.PublicOrigin) {
+				failure(w, 403, "origin required for cookie-authenticated requests")
+				return
+			}
 		}
 		log.Printf("%s %s", r.Method, r.URL.Path)
 		mux.ServeHTTP(w, r)
@@ -173,9 +197,35 @@ func (a *API) session(w http.ResponseWriter, r *http.Request) (string, bool) {
 		return "", false
 	}
 	if created {
-		http.SetCookie(w, &http.Cookie{Name: "setlist_session", Value: value, Path: "/", Expires: time.Now().Add(30 * 24 * time.Hour), MaxAge: 30 * 24 * 60 * 60, HttpOnly: true, Secure: a.CookieSecure, SameSite: http.SameSiteLaxMode})
+		a.setSessionCookie(w, value)
 	}
 	return id, true
+}
+
+func (a *API) setSessionCookie(w http.ResponseWriter, value string) {
+	http.SetCookie(w, &http.Cookie{Name: "setlist_session", Value: value, Path: "/", Expires: time.Now().Add(30 * 24 * time.Hour), MaxAge: 30 * 24 * 60 * 60, HttpOnly: true, Secure: a.CookieSecure, SameSite: http.SameSiteLaxMode})
+}
+
+func (a *API) clearSessionCookie(w http.ResponseWriter) {
+	http.SetCookie(w, &http.Cookie{Name: "setlist_session", Value: "", Path: "/", Expires: time.Unix(1, 0), MaxAge: -1, HttpOnly: true, Secure: a.CookieSecure, SameSite: http.SameSiteLaxMode})
+}
+
+func (a *API) voteIdentity(w http.ResponseWriter, r *http.Request) (models.VoteIdentity, bool) {
+	var token string
+	if c, err := r.Cookie("setlist_session"); err == nil {
+		token = c.Value
+	}
+	if token != "" && a.Auth != nil {
+		current, err := a.Auth.CurrentSession(r.Context(), token)
+		if err == nil {
+			return models.VoteIdentity{SessionID: current.ID, UserID: current.UserID, Source: "real"}, true
+		}
+	}
+	id, ok := a.session(w, r)
+	if !ok {
+		return models.VoteIdentity{}, false
+	}
+	return models.VoteIdentity{SessionID: id, Source: "real"}, true
 }
 
 func (a *API) vote(w http.ResponseWriter, r *http.Request) {
@@ -186,11 +236,11 @@ func (a *API) vote(w http.ResponseWriter, r *http.Request) {
 		failure(w, 400, "invalid songId")
 		return
 	}
-	sessionID, ok := a.session(w, r)
+	identity, ok := a.voteIdentity(w, r)
 	if !ok {
 		return
 	}
-	show, err := a.Store.CastVote(r.Context(), r.PathValue("id"), strings.TrimSpace(body.SongID), models.VoteIdentity{SessionID: sessionID, Source: "real"})
+	show, err := a.Store.CastVote(r.Context(), r.PathValue("id"), strings.TrimSpace(body.SongID), identity)
 	if err != nil {
 		storeError(w, err)
 		return
@@ -208,16 +258,281 @@ func (a *API) checkin(w http.ResponseWriter, r *http.Request) {
 		failure(w, 400, "invalid check-in")
 		return
 	}
-	sessionID, ok := a.session(w, r)
+	identity, ok := a.voteIdentity(w, r)
 	if !ok {
 		return
 	}
-	id, err := a.Store.Checkin(r.Context(), r.PathValue("id"), body.Vibe, body.DisplayName, body.ShareName, models.VoteIdentity{SessionID: sessionID, Source: "real"})
+	id, err := a.Store.Checkin(r.Context(), r.PathValue("id"), body.Vibe, body.DisplayName, body.ShareName, identity)
 	if err != nil {
 		storeError(w, err)
 		return
 	}
 	jsonResponse(w, 201, map[string]string{"id": id, "message": "check-in recorded"})
+}
+
+func (a *API) register(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	var body struct {
+		Name  string `json:"name"`
+		Email string `json:"email"`
+	}
+	if err := decode(w, r, &body); err != nil {
+		failure(w, 400, "invalid registration")
+		return
+	}
+	if err := a.Auth.Register(r.Context(), body.Name, body.Email); err != nil {
+		a.authError(w, err)
+		return
+	}
+	jsonResponse(w, 202, map[string]string{"message": "If this address can receive a message, verification instructions will arrive shortly."})
+}
+
+func (a *API) login(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	var body struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+	if err := decode(w, r, &body); err != nil {
+		failure(w, 400, "invalid login")
+		return
+	}
+	oldToken := ""
+	if cookie, err := r.Cookie("setlist_session"); err == nil {
+		oldToken = cookie.Value
+	}
+	_, newToken, user, err := a.Auth.Login(r.Context(), body.Email, body.Password, oldToken)
+	if err != nil {
+		a.authError(w, err)
+		return
+	}
+	a.setSessionCookie(w, newToken)
+	jsonResponse(w, 200, map[string]any{"user": user})
+}
+
+func (a *API) logout(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		a.clearSessionCookie(w)
+		w.WriteHeader(204)
+		return
+	}
+	if cookie, err := r.Cookie("setlist_session"); err == nil {
+		if err = a.Auth.Logout(r.Context(), cookie.Value); err != nil {
+			failure(w, 500, "could not close session")
+			return
+		}
+	}
+	a.clearSessionCookie(w)
+	w.WriteHeader(204)
+}
+
+func (a *API) verifyEmail(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	var body struct {
+		Token    string `json:"token"`
+		Password string `json:"password"`
+	}
+	if err := decode(w, r, &body); err != nil {
+		failure(w, 400, "invalid verification request")
+		return
+	}
+	if err := a.Auth.VerifyEmail(r.Context(), body.Token, body.Password); err != nil {
+		a.authError(w, err)
+		return
+	}
+	jsonResponse(w, 200, map[string]string{"message": "Email verified. You can now sign in."})
+}
+
+func (a *API) forgotPassword(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	var body struct{ Email string `json:"email"` }
+	if err := decode(w, r, &body); err != nil {
+		failure(w, 400, "invalid request")
+		return
+	}
+	if err := a.Auth.RequestPasswordReset(r.Context(), body.Email); err != nil {
+		a.authError(w, err)
+		return
+	}
+	jsonResponse(w, 202, map[string]string{"message": "If an account can receive a message at that address, password reset instructions will arrive shortly."})
+}
+
+func (a *API) resetPassword(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	var body struct {
+		Token    string `json:"token"`
+		Password string `json:"password"`
+	}
+	if err := decode(w, r, &body); err != nil {
+		failure(w, 400, "invalid reset request")
+		return
+	}
+	if err := a.Auth.ResetPassword(r.Context(), body.Token, body.Password); err != nil {
+		a.authError(w, err)
+		return
+	}
+	jsonResponse(w, 200, map[string]string{"message": "Password changed. Sign in again on your devices."})
+}
+
+func (a *API) me(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	cookie, err := r.Cookie("setlist_session")
+	if err != nil {
+		failure(w, 401, "sign in required")
+		return
+	}
+	session, err := a.Auth.CurrentSession(r.Context(), cookie.Value)
+	if err != nil || session.UserID == "" {
+		failure(w, 401, "sign in required")
+		return
+	}
+	jsonResponse(w, 200, map[string]any{"user": models.AuthUser{ID: session.UserID, Name: session.Name, Email: session.Email, Role: session.Role, EmailVerified: session.EmailVerified}})
+}
+
+func (a *API) profile(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	cookie, err := r.Cookie("setlist_session")
+	if err != nil {
+		failure(w, 401, "sign in required")
+		return
+	}
+	var body struct{ Name string `json:"name"` }
+	if err = decode(w, r, &body); err != nil {
+		failure(w, 400, "invalid profile")
+		return
+	}
+	user, err := a.Auth.UpdateProfile(r.Context(), cookie.Value, body.Name)
+	if err != nil {
+		a.authError(w, err)
+		return
+	}
+	jsonResponse(w, 200, map[string]any{"user": user})
+}
+
+func (a *API) requestEmailChange(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	cookie, err := r.Cookie("setlist_session")
+	if err != nil {
+		failure(w, 401, "sign in required")
+		return
+	}
+	var body struct{ Email string `json:"email"` }
+	if err = decode(w, r, &body); err != nil {
+		failure(w, 400, "invalid email change")
+		return
+	}
+	if err = a.Auth.RequestEmailChange(r.Context(), cookie.Value, body.Email); err != nil {
+		a.authError(w, err)
+		return
+	}
+	jsonResponse(w, 202, map[string]string{"message": "If that address is available, confirmation instructions will arrive shortly."})
+}
+
+func (a *API) confirmEmailChange(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	var body struct{ Token string `json:"token"` }
+	if err := decode(w, r, &body); err != nil {
+		failure(w, 400, "invalid confirmation")
+		return
+	}
+	if err := a.Auth.ConfirmEmailChange(r.Context(), body.Token); err != nil {
+		a.authError(w, err)
+		return
+	}
+	jsonResponse(w, 200, map[string]string{"message": "Email address updated."})
+}
+
+func (a *API) sessions(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	cookie, err := r.Cookie("setlist_session")
+	if err != nil {
+		failure(w, 401, "sign in required")
+		return
+	}
+	current, sessions, err := a.Auth.Sessions(r.Context(), cookie.Value)
+	if err != nil {
+		failure(w, 401, "sign in required")
+		return
+	}
+	jsonResponse(w, 200, map[string]any{"currentSessionId": current.ID, "sessions": sessions})
+}
+
+func (a *API) revokeSession(w http.ResponseWriter, r *http.Request) {
+	if a.Auth == nil {
+		failure(w, 503, "authentication is not configured")
+		return
+	}
+	cookie, err := r.Cookie("setlist_session")
+	if err != nil {
+		failure(w, 401, "sign in required")
+		return
+	}
+	current, err := a.Auth.CurrentSession(r.Context(), cookie.Value)
+	if err != nil || current.UserID == "" {
+		failure(w, 401, "sign in required")
+		return
+	}
+	if err = a.Auth.RevokeSession(r.Context(), cookie.Value, r.PathValue("id")); err != nil {
+		a.authError(w, err)
+		return
+	}
+	if current.ID == r.PathValue("id") {
+		a.clearSessionCookie(w)
+	}
+	w.WriteHeader(204)
+}
+
+func (a *API) authError(w http.ResponseWriter, err error) {
+	switch {
+	case errors.Is(err, auth.ErrInvalidCredentials):
+		failure(w, 401, "invalid email or password")
+	case errors.Is(err, store.ErrAccountUnverified):
+		failure(w, 401, "invalid email or password")
+	case errors.Is(err, auth.ErrInvalidToken):
+		failure(w, 400, "invalid or expired token")
+	case errors.Is(err, auth.ErrRateLimited):
+		w.Header().Set("Retry-After", "60")
+		failure(w, 429, "too many attempts; try again later")
+	case errors.Is(err, auth.ErrInvalidInput):
+		failure(w, 400, "invalid authentication input")
+	case errors.Is(err, auth.ErrUnavailable):
+		failure(w, 503, "authentication email service unavailable")
+	case errors.Is(err, store.ErrNotFound):
+		failure(w, 404, "session not found")
+	default:
+		log.Printf("authentication request failed: %v", err)
+		failure(w, 500, "authentication request failed")
+	}
 }
 
 func (a *API) live(w http.ResponseWriter, r *http.Request) {
@@ -353,17 +668,40 @@ func (a *API) live(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (a *API) liveActivity(w http.ResponseWriter,r *http.Request){
+	flusher,ok:=w.(http.Flusher);if !ok{failure(w,500,"stream unavailable");return}
+	w.Header().Set("Content-Type","text/event-stream");w.Header().Set("Cache-Control","no-cache, no-transform");w.Header().Set("Connection","keep-alive");w.Header().Set("X-Accel-Buffering","no")
+	lastID,_:=strconv.ParseInt(r.Header.Get("Last-Event-ID"),10,64);if lastID<0{lastID=0}
+	write:=func(id int64,event string,payload any)error{data,err:=json.Marshal(payload);if err!=nil{return err};if _,err=fmt.Fprintf(w,"id: %d\nevent: %s\ndata: %s\n\n",id,event,data);err!=nil{return err};flusher.Flush();return nil}
+	snapshot:=func()error{stats,watermark,err:=a.Store.StatsSnapshot(r.Context());if err!=nil{return err};if err=write(watermark,"stats.snapshot",map[string]any{"stats":stats,"source":"snapshot"});err!=nil{return err};lastID=watermark;return nil}
+	watermark,err:=a.Store.ActivityWatermark(r.Context());if err!=nil{return}
+	if lastID==0||lastID>watermark{if err=snapshot();err!=nil{return}}else{
+		count,e:=a.Store.CountActivityAfterAll(r.Context(),lastID);if e!=nil{return};if count>5000{if err=snapshot();err!=nil{return}}else{
+			for lastID<watermark{batch,e:=a.Store.ActivityAfterAll(r.Context(),lastID,500);if e!=nil{return};if len(batch)==0{break};for _,item:=range batch{if err=write(item.ID,item.Kind,item);err!=nil{return};lastID=item.ID};if len(batch)<500{break}}
+			if err=snapshot();err!=nil{return}
+		}
+	}
+	poll:=time.NewTicker(2*time.Second);defer poll.Stop();heartbeat:=time.NewTicker(15*time.Second);defer heartbeat.Stop()
+	for{select{case<-r.Context().Done():return;case<-heartbeat.C:if _,err=fmt.Fprint(w,": keepalive\n\n");err!=nil{return};flusher.Flush();case<-poll.C:
+		count,e:=a.Store.CountActivityAfterAll(r.Context(),lastID);if e!=nil{return};if count>5000{if err=snapshot();err!=nil{return};continue}
+		batch,e:=a.Store.ActivityAfterAll(r.Context(),lastID,500);if e!=nil{return};for _,item:=range batch{if err=write(item.ID,item.Kind,item);err!=nil{return};lastID=item.ID}
+	}}
+}
+
 func (a *API) authorized(w http.ResponseWriter, r *http.Request) bool {
-	if a.AdminToken == "" {
-		failure(w, 503, "simulator control is disabled")
-		return false
-	}
 	got := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-	if len(got) != len(a.AdminToken) || subtle.ConstantTimeCompare([]byte(got), []byte(a.AdminToken)) != 1 {
-		failure(w, 401, "unauthorized")
-		return false
+	if a.AdminToken != "" && len(got) == len(a.AdminToken) && subtle.ConstantTimeCompare([]byte(got), []byte(a.AdminToken)) == 1 {
+		return true
 	}
-	return true
+	if a.Auth != nil {
+		if cookie, err := r.Cookie("setlist_session"); err == nil {
+			if session, err := a.Auth.CurrentSession(r.Context(), cookie.Value); err == nil && (session.Role == "admin" || session.Role == "super_admin") {
+				return true
+			}
+		}
+	}
+	failure(w, 403, "administrator access required")
+	return false
 }
 func (a *API) updateSimulator(w http.ResponseWriter, r *http.Request) {
 	if !a.authorized(w, r) {
@@ -372,6 +710,10 @@ func (a *API) updateSimulator(w http.ResponseWriter, r *http.Request) {
 	var c models.SimulatorConfig
 	if err := decode(w, r, &c); err != nil {
 		failure(w, 400, "invalid simulator configuration")
+		return
+	}
+	if c.Enabled && !a.SimulatorAllowed {
+		failure(w, 409, "simulator is disabled by server configuration")
 		return
 	}
 	if err := a.Store.SaveSimulatorConfig(r.Context(), c); err != nil {
@@ -394,6 +736,22 @@ func (a *API) clearSimulated(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	jsonResponse(w, 200, map[string]int64{"deletedSimulatedVotes": n})
+}
+
+func (a *API) adminShows(w http.ResponseWriter, r *http.Request) {
+	if !a.authorized(w, r) { return }
+	shows, err := a.Store.ListFiltered(r.Context(), "", "", "", "date")
+	if err != nil { failure(w, 500, "could not load event settings"); return }
+	jsonResponse(w, 200, shows)
+}
+
+func (a *API) updateAdminShow(w http.ResponseWriter, r *http.Request) {
+	if !a.authorized(w, r) { return }
+	var settings models.AdminEventSettings
+	if err := decode(w, r, &settings); err != nil { failure(w, 400, "invalid event settings"); return }
+	show, err := a.Store.UpdateEventSettings(r.Context(), r.PathValue("id"), settings)
+	if err != nil { storeError(w, err); return }
+	jsonResponse(w, 200, show)
 }
 
 func storeError(w http.ResponseWriter, err error) {

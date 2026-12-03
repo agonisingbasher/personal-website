@@ -3,7 +3,7 @@
 **Data:** 02/12/2026  
 **Revisão auditada:** `main` em `0311b9b278c7d7a180055f2fa8c5a9f84e0699c9`  
 **Escopo:** demonstração GitHub Pages e código em `setlist/`  
-**Status:** diagnóstico; nenhuma alteração funcional implementada
+**Status:** diagnóstico inicial preservado; evolução técnica na branch `codex/setlist-persistence-simulator`
 
 ## Resumo
 
@@ -116,4 +116,22 @@ O simulador é um serviço separado, desligado por padrão e sujeito a uma vari�
 - A validação automatizada passou nesta revisão, mas produção ainda exige configuração operacional segura de banco e segredos.
 - O deployment público e a conexão da demonstração estática com a API não fazem parte desta etapa.
 
-**Próxima ação:** revisar esta entrega e os resultados da pipeline antes de começar autenticação completa ou painel administrativo.
+**Evolução posterior:** o proprietário autorizou a execução de todas as fases no mesmo ciclo de trabalho; a auditoria inicial permanece preservada como registro do estado anterior.
+
+## Atualização — contas, administração e simulador
+
+**Data:** 03/12/2026
+**Branch:** `codex/setlist-persistence-simulator`
+
+O trabalho avançou em migrations aditivas `003_auth.sql` e `004_admin.sql`. A API agora contém fluxos para cadastro pendente com verificação de e-mail, senha Argon2id, login/logout, recuperação de senha, alteração confirmada de e-mail, perfil e revogação de sessões. O Next.js recebeu as páginas correspondentes em quatro idiomas e protege `/profile` e `/admin` contra navegação sem sessão; a API continua validando papel administrativo nas operações protegidas.
+
+O painel de administração altera regra de votação e check-in de cada show e controla os parâmetros do simulador. A primeira conta ativa e verificada pode ser promovida explicitamente com `BOOTSTRAP_ADMIN_EMAIL`. O simulador segue desligado por padrão e sua ativação exige também `SIMULATOR_ENABLED=true` no processo. A escolha ponderada agora reduz a concentração em uma música quando há outras elegíveis.
+
+Foi gerado um ícone SETLIST e conectado à interface Next.js e ao favicon da demo estática. As contagens de ranking foram ajustadas para ignorar votos inativos preservados no histórico.
+
+### Validação desta atualização
+
+- `npm run build` passou depois de adicionar páginas de cadastro, login, verificação, recuperação, perfil e administração.
+- Testes novos cobrem verificação/login/recuperação de conta, sessão e voto convidado associado à conta, concorrência de votos em múltiplas sessões, unicidade de check-in autenticado, alteração de regras administrativas e distribuição simulada.
+- **A suíte Go com PostgreSQL e `go vet` desta revisão ainda precisa ser executada pela pipeline.** O ambiente local não tem toolchain Go ou Docker; a execução remota será registrada aqui antes de declarar esta fase validada.
+- A publicação do site e a alteração da branch principal continuam fora desta atualização; a demo GitHub Pages permanece estática e separada dos dados dinâmicos.

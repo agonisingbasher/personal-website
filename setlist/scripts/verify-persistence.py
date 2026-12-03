@@ -17,6 +17,7 @@ def request(path, method="GET", payload=None):
     req = urllib.request.Request(BASE + path, data=data, method=method)
     if data is not None:
         req.add_header("Content-Type", "application/json")
+        req.add_header("Origin", "http://localhost:3000")
     try:
         with opener.open(req, timeout=10) as response:
             return response.status, response.read()

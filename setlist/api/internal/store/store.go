@@ -23,6 +23,7 @@ var (
 	ErrVoteClosed        = errors.New("voting is not open")
 	ErrSimulatorDisabled = errors.New("simulator is paused")
 	ErrSimulatorQuota    = errors.New("simulator hourly limit reached")
+	ErrAccountUnverified = errors.New("account is inactive or unverified")
 )
 
 type Store struct{ DB *sql.DB }
@@ -73,7 +74,7 @@ func (s *Store) EnsureSession(ctx context.Context, token string) (sessionID, new
 func (s *Store) ListFiltered(ctx context.Context, genre, city, status, order string) ([]models.Show, error) {
 	query := `SELECT e.id::text FROM events e WHERE ($1='' OR e.genre=$1) AND ($2='' OR e.city=$2) AND ($3='' OR e.status=$3) `
 	if order == "popular" {
-		query += `ORDER BY (SELECT count(*) FROM votes v WHERE v.event_id=e.id AND v.source='real') DESC, e.starts_at`
+		query += `ORDER BY (SELECT count(*) FROM votes v WHERE v.event_id=e.id AND v.source='real' AND v.is_active) DESC, e.starts_at`
 	} else {
 		query += `ORDER BY e.starts_at`
 	}
@@ -117,7 +118,7 @@ func (s *Store) GetShow(ctx context.Context, slug string) (models.Show, error) {
 
 func loadShow(ctx context.Context, q dbtx, id string) (models.Show, error) {
 	var v models.Show
-	err := q.QueryRowContext(ctx, `SELECT slug,artist,city,starts_at,status,genre,voting_status,max_votes_per_user,allow_vote_change,checkin_enabled,checkin_visibility,checkin_retention_days FROM events WHERE id=$1`, id).Scan(&v.ID, &v.Artist, &v.City, &v.Date, &v.Status, &v.Genre, &v.VotingStatus, &v.MaxVotesPerUser, &v.AllowVoteChange, &v.CheckinEnabled, &v.CheckinVisibility, &v.CheckinRetentionDays)
+	err := q.QueryRowContext(ctx, `SELECT slug,artist,city,starts_at,status,genre,voting_status,max_votes_per_user,allow_vote_change,checkin_enabled,checkin_visibility,checkin_retention_days,checkin_cooldown_seconds FROM events WHERE id=$1`, id).Scan(&v.ID, &v.Artist, &v.City, &v.Date, &v.Status, &v.Genre, &v.VotingStatus, &v.MaxVotesPerUser, &v.AllowVoteChange, &v.CheckinEnabled, &v.CheckinVisibility, &v.CheckinRetentionDays, &v.CheckinCooldownSeconds)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return v, ErrNotFound
@@ -125,10 +126,10 @@ func loadShow(ctx context.Context, q dbtx, id string) (models.Show, error) {
 		return v, err
 	}
 	rows, err := q.QueryContext(ctx, `SELECT s.slug,s.title,
- count(v.id) FILTER (WHERE v.source='real')::int,
- count(v.id) FILTER (WHERE v.source='simulated')::int
+ count(v.id) FILTER (WHERE v.source='real' AND v.is_active)::int,
+ count(v.id) FILTER (WHERE v.source='simulated' AND v.is_active)::int
  FROM event_songs es JOIN songs s ON s.id=es.song_id
- LEFT JOIN votes v ON v.event_id=es.event_id AND v.song_id=es.song_id
+ LEFT JOIN votes v ON v.event_id=es.event_id AND v.song_id=es.song_id AND v.is_active
  WHERE es.event_id=$1 AND es.is_active GROUP BY s.slug,s.title,es.display_order ORDER BY es.display_order`, id)
 	if err != nil {
 		return v, err
@@ -189,6 +190,24 @@ func (s *Store) CastVote(ctx context.Context, showSlug, songSlug string, identit
 			return models.Show{}, ErrSimulatorQuota
 		}
 	}
+	if identity.Source == "real" && identity.UserID != "" {
+		var active, verified bool
+		if err = tx.QueryRowContext(ctx, `SELECT status='active',email_verified_at IS NOT NULL FROM users WHERE id=$1 FOR UPDATE`, identity.UserID).Scan(&active, &verified); err != nil {
+			return models.Show{}, err
+		}
+		if !active || !verified {
+			return models.Show{}, ErrAccountUnverified
+		}
+		var sessionID string
+		if err = tx.QueryRowContext(ctx, `SELECT id::text FROM sessions WHERE id=$1 AND user_id=$2 AND revoked_at IS NULL AND expires_at>now() FOR UPDATE`, identity.SessionID, identity.UserID).Scan(&sessionID); err != nil {
+			if errors.Is(err,sql.ErrNoRows) { return models.Show{},ErrInvalid }; return models.Show{},err
+		}
+	} else if identity.Source == "real" {
+		var sessionID string
+		if err = tx.QueryRowContext(ctx, `SELECT id::text FROM sessions WHERE id=$1 AND user_id IS NULL AND revoked_at IS NULL AND expires_at>now() FOR UPDATE`, identity.SessionID).Scan(&sessionID); err != nil {
+			if errors.Is(err,sql.ErrNoRows) { return models.Show{},ErrInvalid }; return models.Show{},err
+		}
+	}
 	var eventID, votingStatus string
 	var maxVotes int
 	var allowChange bool
@@ -221,7 +240,7 @@ func (s *Store) CastVote(ctx context.Context, showSlug, songSlug string, identit
 		identityColumn = "user_id"
 		identityValue = identity.UserID
 	}
-	rows, err := tx.QueryContext(ctx, `SELECT id::text,song_id::text FROM votes WHERE event_id=$1 AND source=$2 AND `+identityColumn+`=$3 ORDER BY created_at,id FOR UPDATE`, eventID, identity.Source, identityValue)
+	rows, err := tx.QueryContext(ctx, `SELECT id::text,song_id::text FROM votes WHERE event_id=$1 AND source=$2 AND is_active AND `+identityColumn+`=$3 ORDER BY created_at,id FOR UPDATE`, eventID, identity.Source, identityValue)
 	if err != nil {
 		return models.Show{}, err
 	}
@@ -327,6 +346,16 @@ func (s *Store) Checkin(ctx context.Context, showSlug, vibe, displayName string,
 		return "", err
 	}
 	defer tx.Rollback()
+	var sessionID string
+	if identity.UserID == "" {
+		err = tx.QueryRowContext(ctx, `SELECT id::text FROM sessions WHERE id=$1 AND user_id IS NULL AND revoked_at IS NULL AND expires_at>now() FOR UPDATE`, identity.SessionID).Scan(&sessionID)
+	} else {
+		var active, verified bool
+		if err = tx.QueryRowContext(ctx, `SELECT status='active',email_verified_at IS NOT NULL FROM users WHERE id=$1 FOR UPDATE`, identity.UserID).Scan(&active,&verified); err == nil && active && verified {
+			err = tx.QueryRowContext(ctx, `SELECT id::text FROM sessions WHERE id=$1 AND user_id=$2 AND revoked_at IS NULL AND expires_at>now() FOR UPDATE`, identity.SessionID,identity.UserID).Scan(&sessionID)
+		} else if err == nil { err=ErrAccountUnverified }
+	}
+	if errors.Is(err,sql.ErrNoRows) { return "",ErrInvalid }; if err != nil { return "",err }
 	var eventID, visibility string
 	var enabled bool
 	var cooldown int
@@ -343,7 +372,11 @@ func (s *Store) Checkin(ctx context.Context, showSlug, vibe, displayName string,
 	}
 	var id string
 	var updated time.Time
-	err = tx.QueryRowContext(ctx, `SELECT id::text,updated_at FROM checkins WHERE event_id=$1 AND session_id=$2 FOR UPDATE`, eventID, identity.SessionID).Scan(&id, &updated)
+	if identity.UserID != "" {
+		err = tx.QueryRowContext(ctx, `SELECT id::text,updated_at FROM checkins WHERE event_id=$1 AND user_id=$2 FOR UPDATE`, eventID, identity.UserID).Scan(&id, &updated)
+	} else {
+		err = tx.QueryRowContext(ctx, `SELECT id::text,updated_at FROM checkins WHERE event_id=$1 AND session_id=$2 FOR UPDATE`, eventID, identity.SessionID).Scan(&id, &updated)
+	}
 	if err == nil && time.Since(updated) < time.Duration(cooldown)*time.Second {
 		return "", ErrRateLimit
 	}
@@ -359,7 +392,7 @@ func (s *Store) Checkin(ctx context.Context, showSlug, vibe, displayName string,
 		if err != nil {
 			return "", err
 		}
-		_, err = tx.ExecContext(ctx, `INSERT INTO checkins(id,event_id,session_id,vibe,display_name,created_at,updated_at) VALUES($1,$2,$3,$4,$5,now(),now())`, id, eventID, identity.SessionID, vibe, name)
+		_, err = tx.ExecContext(ctx, `INSERT INTO checkins(id,event_id,session_id,user_id,vibe,display_name,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$6,now(),now())`, id, eventID, identity.SessionID, nullIfEmpty(identity.UserID), vibe, name)
 	} else {
 		_, err = tx.ExecContext(ctx, `UPDATE checkins SET vibe=$1,display_name=$2,updated_at=now() WHERE id=$3`, vibe, name, id)
 	}
@@ -384,7 +417,7 @@ func (s *Store) Stats(ctx context.Context) (models.Stats, error) {
 		return models.Stats{}, err
 	}
 	out := models.Stats{Shows: shows, Vibes: []models.VibeCount{}}
-	err = s.DB.QueryRowContext(ctx, `SELECT count(*) FILTER (WHERE source='real'),count(*) FILTER (WHERE source='simulated') FROM votes`).Scan(&out.RealVotes, &out.SimulatedVotes)
+	err = s.DB.QueryRowContext(ctx, `SELECT count(*) FILTER (WHERE source='real' AND is_active),count(*) FILTER (WHERE source='simulated' AND is_active) FROM votes`).Scan(&out.RealVotes, &out.SimulatedVotes)
 	if err != nil {
 		return out, err
 	}
@@ -403,8 +436,19 @@ func (s *Store) Stats(ctx context.Context) (models.Stats, error) {
 	return out, rows.Err()
 }
 
+func (s *Store) StatsSnapshot(ctx context.Context)(models.Stats,int64,error){
+	tx,err:=s.DB.BeginTx(ctx,&sql.TxOptions{Isolation:sql.LevelRepeatableRead,ReadOnly:true});if err!=nil{return models.Stats{},0,err};defer tx.Rollback()
+	stats:=models.Stats{Shows:[]models.Show{},Vibes:[]models.VibeCount{}}
+	rows,err:=tx.QueryContext(ctx,`SELECT id::text FROM events ORDER BY starts_at`);if err!=nil{return stats,0,err};ids:=[]string{};for rows.Next(){var id string;if err=rows.Scan(&id);err!=nil{rows.Close();return stats,0,err};ids=append(ids,id)};if err=rows.Err();err!=nil{rows.Close();return stats,0,err};rows.Close()
+	for _,id:=range ids{show,e:=loadShow(ctx,tx,id);if e!=nil{return stats,0,e};stats.Shows=append(stats.Shows,show)}
+	if err=tx.QueryRowContext(ctx,`SELECT count(*) FILTER (WHERE source='real' AND is_active),count(*) FILTER (WHERE source='simulated' AND is_active) FROM votes`).Scan(&stats.RealVotes,&stats.SimulatedVotes);err!=nil{return stats,0,err}
+	rows,err=tx.QueryContext(ctx,`SELECT vibe,count(*)::int FROM checkins WHERE source='real' GROUP BY vibe ORDER BY vibe`);if err!=nil{return stats,0,err};for rows.Next(){var vibe models.VibeCount;if err=rows.Scan(&vibe.Vibe,&vibe.Count);err!=nil{rows.Close();return stats,0,err};stats.Vibes=append(stats.Vibes,vibe)};if err=rows.Err();err!=nil{rows.Close();return stats,0,err};rows.Close()
+	var watermark int64;if err=tx.QueryRowContext(ctx,`SELECT coalesce(max(id),0) FROM event_activity`).Scan(&watermark);err!=nil{return stats,0,err}
+	if err=tx.Commit();err!=nil{return stats,0,err};return stats,watermark,nil
+}
+
 func (s *Store) Ranking(ctx context.Context) ([]models.RankingEntry, error) {
-	rows, err := s.DB.QueryContext(ctx, `SELECT e.slug,e.artist,s.slug,s.title,count(v.id) FILTER(WHERE v.source='real')::int,count(v.id) FILTER(WHERE v.source='simulated')::int FROM event_songs es JOIN events e ON e.id=es.event_id JOIN songs s ON s.id=es.song_id LEFT JOIN votes v ON v.event_id=e.id AND v.song_id=s.id GROUP BY e.slug,e.artist,s.slug,s.title ORDER BY count(v.id) FILTER(WHERE v.source='real') DESC,count(v.id) FILTER(WHERE v.source='simulated') DESC LIMIT 10`)
+	rows, err := s.DB.QueryContext(ctx, `SELECT e.slug,e.artist,s.slug,s.title,count(v.id) FILTER(WHERE v.source='real' AND v.is_active)::int,count(v.id) FILTER(WHERE v.source='simulated' AND v.is_active)::int FROM event_songs es JOIN events e ON e.id=es.event_id JOIN songs s ON s.id=es.song_id LEFT JOIN votes v ON v.event_id=e.id AND v.song_id=s.id GROUP BY e.slug,e.artist,s.slug,s.title ORDER BY count(v.id) FILTER(WHERE v.source='real' AND v.is_active) DESC,count(v.id) FILTER(WHERE v.source='simulated' AND v.is_active) DESC LIMIT 10`)
 	if err != nil {
 		return nil, err
 	}
@@ -437,6 +481,27 @@ func (s *Store) Activity(ctx context.Context) ([]models.Activity, error) {
 		out = append(out, v)
 	}
 	return out, rows.Err()
+}
+
+func (s *Store) ActivityWatermark(ctx context.Context) (int64,error) {
+	var id int64
+	err:=s.DB.QueryRowContext(ctx,`SELECT coalesce(max(id),0) FROM event_activity`).Scan(&id)
+	return id,err
+}
+
+func (s *Store) CountActivityAfterAll(ctx context.Context,after int64)(int,error){
+	var n int
+	err:=s.DB.QueryRowContext(ctx,`SELECT count(*)::int FROM event_activity WHERE id>$1`,after).Scan(&n)
+	return n,err
+}
+
+func (s *Store) ActivityAfterAll(ctx context.Context,after int64,limit int)([]models.Activity,error){
+	if limit<1||limit>1000{limit=500}
+	rows,err:=s.DB.QueryContext(ctx,`SELECT id,event_id::text,kind,source,payload,created_at FROM event_activity WHERE id>$1 ORDER BY id LIMIT $2`,after,limit)
+	if err!=nil{return nil,err};defer rows.Close()
+	out:=[]models.Activity{}
+	for rows.Next(){var item models.Activity;var at time.Time;if err=rows.Scan(&item.ID,&item.EventID,&item.Kind,&item.Source,&item.Payload,&at);err!=nil{return nil,err};item.CreatedAt=at.UTC().Format(time.RFC3339);out=append(out,item)}
+	return out,rows.Err()
 }
 
 func (s *Store) Watermark(ctx context.Context, slug string) (string, int64, error) {
@@ -645,6 +710,15 @@ func (s *Store) SimulatorActors(ctx context.Context) ([]string, error) {
 	return out, rows.Err()
 }
 
+func (s *Store) SimulatorVoteCounts(ctx context.Context) (map[string]int, error) {
+	rows, err := s.DB.QueryContext(ctx, `SELECT e.slug||':'||so.slug,count(*)::int FROM votes v JOIN events e ON e.id=v.event_id JOIN songs so ON so.id=v.song_id WHERE v.source='simulated' AND v.is_active GROUP BY e.slug,so.slug`)
+	if err != nil { return nil, err }
+	defer rows.Close()
+	counts := map[string]int{}
+	for rows.Next() { var key string; var n int; if err=rows.Scan(&key,&n); err!=nil { return nil,err }; counts[key]=n }
+	return counts,rows.Err()
+}
+
 func (s *Store) ClearSimulated(ctx context.Context) (int64, error) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -702,6 +776,8 @@ func (s *Store) ClearSimulated(ctx context.Context) (int64, error) {
 }
 
 func (s *Store) PruneExpired(ctx context.Context) error {
+	if _, err := s.DB.ExecContext(ctx, `DELETE FROM auth_tokens WHERE expires_at<now() OR consumed_at<now()-interval '7 days'`); err != nil { return err }
+	if _, err := s.DB.ExecContext(ctx, `DELETE FROM auth_rate_limits WHERE updated_at<now()-interval '30 days'`); err != nil { return err }
 	_, err := s.DB.ExecContext(ctx, `DELETE FROM event_activity a USING events e WHERE a.event_id=e.id AND a.kind='checkin.created' AND a.created_at < now()-(e.checkin_retention_days * interval '1 day')`)
 	if err != nil {
 		return err

@@ -22,6 +22,7 @@ type Show struct {
 	CheckinEnabled       bool   `json:"checkinEnabled"`
 	CheckinVisibility    string `json:"checkinVisibility"`
 	CheckinRetentionDays int    `json:"checkinRetentionDays"`
+	CheckinCooldownSeconds int `json:"checkinCooldownSeconds"`
 	Songs                []Song `json:"songs,omitempty"`
 }
 
@@ -74,4 +75,41 @@ type SimulatorConfig struct {
 	MaxIntervalSeconds int            `json:"maxIntervalSeconds"`
 	MaxVotesPerHour    int            `json:"maxVotesPerHour"`
 	Eligible           []EligibleSong `json:"eligible"`
+}
+
+type AuthUser struct {
+	ID            string `json:"id"`
+	Name          string `json:"name"`
+	Email         string `json:"email"`
+	Role          string `json:"role"`
+	EmailVerified bool   `json:"emailVerified"`
+}
+
+type AuthSession struct {
+	ID            string `json:"id"`
+	UserID        string `json:"userId"`
+	Name          string `json:"name"`
+	Email         string `json:"email"`
+	Role          string `json:"role"`
+	EmailVerified bool   `json:"emailVerified"`
+	CreatedAt     string `json:"createdAt"`
+	LastUsedAt    string `json:"lastUsedAt"`
+	ExpiresAt     string `json:"expiresAt"`
+}
+
+type SessionSummary struct {
+	ID        string `json:"id"`
+	CreatedAt string `json:"createdAt"`
+	LastUsed  string `json:"lastUsedAt"`
+	Current   bool   `json:"current"`
+}
+
+type AdminEventSettings struct {
+	VotingStatus         string `json:"votingStatus"`
+	MaxVotesPerUser      int    `json:"maxVotesPerUser"`
+	AllowVoteChange      bool   `json:"allowVoteChange"`
+	CheckinEnabled       bool   `json:"checkinEnabled"`
+	CheckinVisibility    string `json:"checkinVisibility"`
+	CheckinRetentionDays int    `json:"checkinRetentionDays"`
+	CheckinCooldown      int    `json:"checkinCooldownSeconds"`
 }

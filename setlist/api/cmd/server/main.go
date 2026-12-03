@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"log"
+	"net/url"
 	"net/http"
 	"os"
 	"os/signal"
@@ -11,6 +12,7 @@ import (
 	"syscall"
 	"time"
 
+	"setlist/api/internal/auth"
 	"setlist/api/internal/handlers"
 	"setlist/api/internal/migrations"
 	"setlist/api/internal/simulator"
@@ -42,13 +44,33 @@ func main() {
 		log.Fatalf("apply migrations: %v", err)
 	}
 	st := store.New(db)
+	if adminEmail := strings.TrimSpace(os.Getenv("BOOTSTRAP_ADMIN_EMAIL")); adminEmail != "" {
+		if err := st.PromoteAdminEmail(startup, adminEmail); err != nil {
+			log.Printf("bootstrap admin not promoted (account must already be verified): %v", err)
+		}
+	}
 	hub := sse.New()
 	simEnabled := strings.EqualFold(os.Getenv("SIMULATOR_ENABLED"), "true")
 	adminToken := os.Getenv("SIMULATOR_ADMIN_TOKEN")
 	if simEnabled && adminToken == "" {
 		log.Fatal("SIMULATOR_ADMIN_TOKEN is required when SIMULATOR_ENABLED=true")
 	}
-	api := handlers.New(st, hub, adminToken, strings.EqualFold(os.Getenv("COOKIE_SECURE"), "true"), os.Getenv("PUBLIC_ORIGIN"))
+	publicOrigin := os.Getenv("PUBLIC_ORIGIN")
+	secureCookie := strings.EqualFold(os.Getenv("COOKIE_SECURE"), "true")
+	webBaseURL := os.Getenv("WEB_BASE_URL")
+	if webBaseURL == "" {
+		webBaseURL = publicOrigin
+	}
+	if strings.EqualFold(os.Getenv("APP_ENV"), "production") && (!secureCookie || !validHTTPSOrigin(publicOrigin) || !validHTTPSBase(webBaseURL) || os.Getenv("SMTP_HOST") == "" || os.Getenv("SMTP_FROM") == "" || !strings.EqualFold(os.Getenv("SMTP_REQUIRE_TLS"), "true")) {
+		log.Fatal("production requires COOKIE_SECURE=true, PUBLIC_ORIGIN, WEB_BASE_URL, SMTP_HOST, SMTP_FROM and SMTP_REQUIRE_TLS=true")
+	}
+	api := handlers.New(st, hub, adminToken, secureCookie, publicOrigin)
+	api.SimulatorAllowed = simEnabled
+	var mailer auth.Mailer
+	if host := os.Getenv("SMTP_HOST"); host != "" {
+		mailer = auth.SMTPMailer{Config: auth.SMTPConfig{Host: host, Port: os.Getenv("SMTP_PORT"), Username: os.Getenv("SMTP_USERNAME"), Password: os.Getenv("SMTP_PASSWORD"), From: os.Getenv("SMTP_FROM"), RequireTLS: strings.EqualFold(os.Getenv("SMTP_REQUIRE_TLS"), "true")}}
+	}
+	api.Auth = auth.New(st, mailer, webBaseURL)
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go simulator.New(st, simEnabled).Run(ctx)
@@ -68,6 +90,16 @@ func main() {
 	if err = srv.Shutdown(shutdown); err != nil {
 		log.Printf("shutdown: %v", err)
 	}
+}
+
+func validHTTPSOrigin(value string) bool {
+	u, err := url.Parse(value)
+	return err == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil && (u.Path == "" || u.Path == "/") && u.RawQuery == "" && u.Fragment == ""
+}
+
+func validHTTPSBase(value string) bool {
+	u, err := url.Parse(value)
+	return err == nil && u.Scheme == "https" && u.Hostname() != "" && u.User == nil && u.RawQuery == "" && u.Fragment == ""
 }
 
 func dispatchOutbox(ctx context.Context, st *store.Store, hub *sse.Hub) {
