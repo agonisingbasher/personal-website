@@ -1,10 +1,12 @@
 # SETLIST — hub de turnês em tempo real
 
-Projeto demonstrativo de portfólio, criado por Felipe Alexandre. Todos os artistas, shows e títulos de músicas são fictícios. Nenhuma música ou arte oficial é usada.
+Projeto demonstrativo de portfólio, criado por Felipe Alexandre em **02/12/2026**. Todos os artistas, shows e títulos de músicas são fictícios. Nenhuma música ou arte oficial é usada.
 
 ## Prévia publicada
 
 A página `index.html` deste diretório é uma demonstração interativa compatível com GitHub Pages. Nela, votos e check-ins ficam somente no armazenamento do navegador e o limite de 10 segundos é aplicado localmente. Abra [a página SETLIST](https://agonisingbasher.github.io/personal-website/setlist/index.html). A aplicação Go + Next.js abaixo é a versão com API e SSE de verdade, para executar localmente ou em hospedagem de serviços.
+
+As páginas [Apoiar o SETLIST](https://agonisingbasher.github.io/personal-website/setlist/support.html) e [Sobre o SETLIST](https://agonisingbasher.github.io/personal-website/setlist/site-development.html) apresentam o apoio, a autoria e a ficha técnica no mesmo visual do projeto. O botão de retorno leva à seção de projetos do portfólio.
 
 ## Arquitetura
 
