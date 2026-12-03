@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"encoding/json"
 	"crypto/sha256"
 	"database/sql"
 	"errors"
