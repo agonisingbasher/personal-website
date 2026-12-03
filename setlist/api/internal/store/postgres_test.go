@@ -238,14 +238,16 @@ func TestSimulatedVotesAreSeparatedAndOnlySimulatedRowsCanBeCleared(t *testing.T
 	if voteCount(show, "luzes") != voteCount(before, "luzes")+1 {
 		t.Fatal("real vote was not counted separately")
 	}
-	var sim int
+	var simulatedTotal int
+	var changedSongVotes int
 	for _, song := range show.Songs {
-		if song.ID == "orbita" {
-			sim = song.SimulatedVotes
+		simulatedTotal += song.SimulatedVotes
+		if song.ID == "neon" {
+			changedSongVotes = song.SimulatedVotes
 		}
 	}
-	if sim < 1 {
-		t.Fatal("simulated vote missing from separate counter")
+	if simulatedTotal != 1 || changedSongVotes != 1 {
+		t.Fatalf("simulated vote totals=%d, changed song votes=%d; want one vote on neon", simulatedTotal, changedSongVotes)
 	}
 	if _, err = s.ClearSimulated(ctx); err != nil {
 		t.Fatal(err)
