@@ -1,0 +1,87 @@
+# Auditoria do SETLIST
+
+**Data:** 02/12/2026  
+**Revisão auditada:** `main` em `0311b9b278c7d7a180055f2fa8c5a9f84e0699c9`  
+**Escopo:** demonstração GitHub Pages e código em `setlist/`  
+**Status:** diagnóstico; nenhuma alteração funcional implementada
+
+## Resumo
+
+O SETLIST já tem uma demonstração visual completa e uma base local executável com API Go, aplicação Next.js/React e atualizações SSE. O repositório deixa claro que artistas, shows e músicas são fictícios e que a página de GitHub Pages simula os votos no navegador.
+
+A aplicação local ainda não é uma plataforma persistente. A API mantém shows, votos, check-ins e ranking na memória; os dados são reiniciados quando o processo para. O limite de voto usa o endereço IP e uma janela de dez segundos. Não há contas, sessões, PostgreSQL, migrations ou painel administrativo.
+
+## Arquitetura encontrada
+
+```text
+Demonstração publicada: HTML + CSS + JavaScript → GitHub Pages
+Aplicação local: Next.js 15 / React 19 / TypeScript → API Go 1.22 → mapas em memória
+Atualizações ao vivo: API Go → hub SSE em memória → Route Handler Next.js → navegador
+```
+
+O diretório `setlist/` reúne a demonstração estática, o serviço Go e o app web. O compose sobe os serviços web e API; não define banco de dados, volume persistente, healthcheck ou espera por disponibilidade real da API.
+
+## Funcionalidades existentes
+
+- Página estática responsiva com oito shows fictícios, quatro idiomas, filtros por gênero/cidade/status, ordenação, contagem regressiva, sintetizador, ranking, check-in e painel.
+- A demonstração usa `localStorage` para votos/check-ins e aplica localmente um intervalo entre votos.
+- A demonstração incrementa contagens de votos automaticamente a cada 15 segundos para simular atividade ao vivo.
+- API Go com `/healthz`, listagem e detalhe de shows, votação, check-in, ranking, estatísticas, atividade, timeline e stream SSE.
+- Dados iniciais de oito shows e suas músicas embutidos no código Go.
+- A votação valida o show e a música e serializa atualizações com mutex.
+- Next.js fornece páginas em português, inglês, espanhol e francês, proxy HTTP da API e proxy SSE.
+- Há Dockerfiles para API e frontend, compose e testes unitários básicos para handler e concorrência do store.
+
+## Implementação parcial ou simulada
+
+| Área | Estado observado |
+| --- | --- |
+| Persistência | Parcial: apenas estruturas em memória no Go e `localStorage` na demonstração. Reiniciar a API restaura os dados iniciais. |
+| Identidade e autenticação | Ausente: não há cadastro, login, sessão, recuperação de senha ou autorização administrativa. |
+| Regra de votação | Parcial: um voto a cada dez segundos por IP e por show; não corresponde a um voto por conta nem impede voto repetido por música. |
+| Catálogo | Parcial: shows e músicas são dados fixos no código, sem operações administrativas. |
+| SSE | Funciona como broadcast em memória por show; não há replay/Last-Event-ID nem armazenamento de eventos. |
+| Check-in | Parcial: aceita nome e vibe e os mantém em memória; não há persistência, autenticação ou limite de requisições. |
+| Demonstração Pages | Intencionalmente simulada e isolada da API. O ticker altera votos locais para representar atividade; esses números não são votos de visitantes. |
+| Administração e histórico | Ausentes. |
+| Infraestrutura | Parcial: Docker local básico; sem PostgreSQL, migrations, volume de dados, healthchecks ou pipeline específico do SETLIST identificado na árvore auditada. |
+
+## Testes encontrados
+
+- `api/internal/handlers/handlers_test.go`: valida uma votação e o rate limit, além de alguns endpoints de descoberta.
+- `api/internal/store/store_test.go`: verifica incremento concorrente usando IPs distintos.
+- Não foram encontrados testes de frontend, autenticação, persistência, SSE, migrations, votação idempotente ou integração com banco.
+- Os testes **não foram executados** nesta auditoria. A inspeção foi feita pela leitura da árvore e dos arquivos na revisão indicada; portanto, este documento não afirma que o build ou os testes passam.
+
+## Segurança, confiabilidade e pontos de atenção
+
+1. **IP não é identidade de usuário.** Pessoas atrás do mesmo NAT podem compartilhar o limite; IPs diferentes ou variáveis contornam a regra. O código usa `RemoteAddr` diretamente, então a configuração atrás de proxy precisa ser definida sem confiar cegamente em cabeçalhos enviados pelo cliente.
+2. **Sem persistência, não há integridade durável.** Reinício do backend apaga votos e check-ins e restaura os números de demonstração.
+3. **Check-in expõe nomes em atividade pública.** A rota de atividade retorna nomes e vibes; o endpoint não tem autenticação nem rate limit. Definir minimização e retenção antes de torná-lo um serviço público.
+4. **SSE pode perder eventos sob sobrecarga.** O hub usa canais com buffer limitado e descarta silenciosamente atualizações quando cheios; não há cursor ou recuperação de eventos perdidos na conexão atual.
+5. **CORS permite qualquer origem.** Isso pode ser aceitável para uma API pública de demonstração, mas precisa ser limitado à origem prevista quando houver contas ou operações protegidas.
+6. **Inicialização Docker não confirma prontidão.** `depends_on` inicia a API antes do frontend, mas não verifica que a API já esteja pronta.
+7. **Há controles úteis na entrada:** JSON limitado a 2 KiB, rejeição de campos desconhecidos, validação básica do nome e timeouts no proxy web. Eles não substituem autenticação, autorização, persistência ou limites de abuso.
+
+## Débitos técnicos
+
+- Estado e catálogo acoplados ao store em memória e a dados embutidos no código.
+- Regra de votação não vinculada à conta nem configurável por evento.
+- Ausência de banco, migrations e estratégia para preservar votos históricos.
+- Ausência de autenticação, autorização, gestão de sessões e trilha de auditoria.
+- Sem política definida para privacidade, retenção ou exposição de nomes no check-in.
+- Sem recuperação de eventos SSE perdidos.
+- Pouca cobertura automatizada para os fluxos centrais e nenhum teste de interface observado.
+- Compose não representa o ambiente futuro com banco persistente.
+
+## Plano incremental recomendado
+
+1. **Definir o contrato do núcleo:** estados de evento, limite de votos por usuário, possibilidade de alterar voto, regras de check-in e dados pessoais estritamente necessários. Manter a demonstração estática atual separada e identificada como demo.
+2. **Persistência primeiro:** desenhar migrations PostgreSQL para usuários, eventos, músicas, músicas por evento, votos e sessões. Usar transações e restrições para impedir duplicidade e concorrência inválida; preservar histórico por desativação lógica quando necessário.
+3. **API e segurança:** introduzir autenticação e autorização no Go, trocar o rate limit por IP pela regra persistente por usuário, validar participação da música no evento, adicionar idempotência e limites para endpoints públicos. Minimizar ou remover nomes da atividade pública.
+4. **SSE resiliente:** publicar mudanças somente após confirmação da transação, incluir identificadores de evento e estratégia de reconexão/reconstrução do estado.
+5. **Integração web:** conectar cadastro/login, perfil, histórico e votação à API; tratar estados de evento e erros sem depender de controles somente no frontend.
+6. **Ambiente reproduzível e qualidade:** adicionar PostgreSQL ao compose com volume e healthcheck, migrations explícitas e `.env.example`; ampliar testes de integração, concorrência, SSE e frontend; depois verificar build e suíte.
+7. **Documentação e deploy:** atualizar API, banco, segurança e instruções de execução; hospedar a aplicação dinâmica e o banco em infraestrutura compatível. Preservar GitHub Pages como demonstração estática, sem declarar que ela usa o backend.
+
+**Próximo passo sugerido:** revisar e aprovar as regras de votação e check-in do item 1. Em seguida implementar a persistência PostgreSQL e as migrations antes de iniciar autenticação ou painel administrativo.
