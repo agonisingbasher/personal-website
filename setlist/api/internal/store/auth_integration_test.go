@@ -60,7 +60,7 @@ func TestAccountMergeDeactivatesExcessVoteAndPublishesNewRanking(t *testing.T) {
 	oldToken:=sha256.Sum256([]byte(guestToken))
 	if _,err=s.AuthenticateSession(ctx,userID,oldToken[:],newToken[:]);err!=nil{t.Fatal(err)}
 	var active,deactivated,outbox int
-	if err=db.QueryRow(`SELECT count(*) FILTER(WHERE is_active),count(*) FILTER(WHERE NOT is_active) FROM votes WHERE event_id=(SELECT id FROM events WHERE slug='aurora-001') AND user_id=$1`,userID).Scan(&active,&deactivated);err!=nil{t.Fatal(err)}
+	if err=db.QueryRow(`SELECT count(*) FILTER(WHERE is_active),count(*) FILTER(WHERE NOT is_active) FROM votes WHERE event_id=(SELECT id FROM events WHERE slug='aurora-001') AND (user_id=$1 OR session_id=$2)`,userID,guestSession).Scan(&active,&deactivated);err!=nil{t.Fatal(err)}
 	if active!=1||deactivated!=1{t.Fatalf("after merge active=%d deactivated=%d",active,deactivated)}
 	if err=db.QueryRow(`SELECT count(*) FROM outbox_events o JOIN event_activity a ON a.id=o.activity_id WHERE a.event_id=(SELECT id FROM events WHERE slug='aurora-001') AND a.kind='vote.changed' AND a.payload->>'reason'='account_merge'`).Scan(&outbox);err!=nil{t.Fatal(err)}
 	if outbox!=1{t.Fatalf("account merge ranking notifications=%d want one",outbox)}
