@@ -104,16 +104,16 @@ O simulador é um serviço separado, desligado por padrão e sujeito a uma vari�
 ### Validação desta entrega
 
 - A suíte Go existente foi executada antes da substituição do store em memória e passou (`handlers`, `store`).
-- Na implementação atual, `go test ./...` e `go vet ./...` passaram localmente. Os testes que precisam de PostgreSQL são ignorados quando `TEST_DATABASE_URL` não está configurada.
+- Na implementação atual, `go test ./...`, `go test -race -p 1 ./...` e `go vet ./...` passaram localmente. Os testes que precisam de PostgreSQL são ignorados quando `TEST_DATABASE_URL` não está configurada.
 - `npm run build` do Next.js passou.
-- Docker e PostgreSQL não estão disponíveis neste ambiente de execução; por isso, a integração real com banco, testes concorrentes em PostgreSQL e reinício de contêiner ainda não têm resultado local comprovado.
-- Foi adicionada uma pipeline que inicia PostgreSQL, roda `go test -race`, constrói os containers e verifica voto/sessão após reinício da API. O resultado dessa pipeline precisa ser consultado após o push da branch.
+- Docker e PostgreSQL não estão disponíveis neste ambiente de execução; por isso, a integração real com banco foi validada na pipeline remota, não localmente.
+- A execução final da pipeline [SETLIST validation](https://github.com/agonisingbasher/personal-website/actions/runs/47017902272) passou: PostgreSQL subiu, `go vet` e `go test -race -p 1 ./...` passaram contra o banco, os containers web/API foram construídos e o smoke test confirmou que o voto e o limite da sessão sobrevivem ao reinício da API.
 
 ### Limites restantes antes de uso público com identidade forte
 
 - Esta entrega usa sessão convidada persistente, não autenticação de usuário. A pessoa pode criar outra identidade limpando o cookie; isso não substitui login verificado.
 - Não há painel administrativo geral. O token administrativo nesta fase controla somente o simulador.
-- A lógica de migrações e as operações de banco ainda dependem da validação da pipeline com PostgreSQL real.
+- A validação automatizada passou nesta revisão, mas produção ainda exige configuração operacional segura de banco e segredos.
 - O deployment público e a conexão da demonstração estática com a API não fazem parte desta etapa.
 
 **Próxima ação:** revisar esta entrega e os resultados da pipeline antes de começar autenticação completa ou painel administrativo.
