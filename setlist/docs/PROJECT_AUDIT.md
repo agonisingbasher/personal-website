@@ -133,5 +133,9 @@ Foi gerado um ícone SETLIST e conectado à interface Next.js e ao favicon da de
 
 - `npm run build` passou depois de adicionar páginas de cadastro, login, verificação, recuperação, perfil e administração.
 - Testes novos cobrem verificação/login/recuperação de conta, sessão e voto convidado associado à conta, concorrência de votos em múltiplas sessões, unicidade de check-in autenticado, alteração de regras administrativas e distribuição simulada.
-- **A suíte Go com PostgreSQL e `go vet` desta revisão ainda precisa ser executada pela pipeline.** O ambiente local não tem toolchain Go ou Docker; a execução remota será registrada aqui antes de declarar esta fase validada.
+- `go vet ./...` passou na pipeline com Go 1.22.
+- `go test -race -p 1 ./...` passou contra PostgreSQL 16, incluindo concorrência de votos/check-ins, autenticação, mesclagem de votos convidados e regras do simulador.
+- A pipeline construiu e iniciou API e web em Docker Compose. O smoke test confirmou que o voto persistido e seu limite por sessão permanecem após reiniciar a API.
+- `npm run build` passou localmente para Next.js 15.5.29; `git diff --check` passou.
+- Resultado ponta a ponta: [SETLIST validation — run 14](https://github.com/agonisingbasher/personal-website/actions/runs/47031931784).
 - A publicação do site e a alteração da branch principal continuam fora desta atualização; a demo GitHub Pages permanece estática e separada dos dados dinâmicos.
