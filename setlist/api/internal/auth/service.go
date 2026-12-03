@@ -92,11 +92,11 @@ func (s *Service) VerifyEmail(ctx context.Context, token, password string) error
 	if err := ValidatePassword(password); err != nil {
 		return ErrInvalidInput
 	}
-	hash, err := HashPassword(password)
+	passwordHash, err := HashPassword(password)
 	if err != nil {
 		return err
 	}
-	return mapTokenError(s.Store.VerifyEmailToken(ctx, tokenHash(token), hash))
+	return mapTokenError(s.Store.VerifyEmailToken(ctx, tokenHash(token), passwordHash))
 }
 
 func (s *Service) Login(ctx context.Context, email, password, oldCookie string) (string, string, models.AuthSession, error) {
@@ -222,11 +222,11 @@ func (s *Service) ResetPassword(ctx context.Context, token, password string) err
 	if !allowed {
 		return ErrRateLimited
 	}
-	hash, err := HashPassword(password)
+	passwordHash, err := HashPassword(password)
 	if err != nil {
 		return err
 	}
-	return mapTokenError(s.Store.ResetPassword(ctx, tokenHash(token), hash))
+	return mapTokenError(s.Store.ResetPassword(ctx, tokenHash(token), passwordHash))
 }
 
 func (s *Service) RequestEmailChange(ctx context.Context, cookie, newEmail string) error {
