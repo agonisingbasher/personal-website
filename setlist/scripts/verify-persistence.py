@@ -28,7 +28,7 @@ for _ in range(60):
     try:
         if request("/healthz")[0] == 200:
             break
-    except (urllib.error.URLError, TimeoutError):
+    except (urllib.error.URLError, TimeoutError, OSError):
         pass
     time.sleep(2)
 else:
@@ -47,7 +47,7 @@ for _ in range(60):
     try:
         if request("/healthz")[0] == 200:
             break
-    except (urllib.error.URLError, TimeoutError):
+    except (urllib.error.URLError, TimeoutError, OSError):
         pass
     time.sleep(2)
 else:
