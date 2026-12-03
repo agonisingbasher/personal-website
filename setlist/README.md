@@ -6,6 +6,8 @@ Projeto demonstrativo de portfólio, criado por Felipe Alexandre em **02/12/2026
 
 A página `index.html` deste diretório é uma demonstração interativa compatível com GitHub Pages. Nela, votos e check-ins ficam somente no armazenamento do navegador e o limite de 10 segundos é aplicado localmente. Abra [a página SETLIST](https://agonisingbasher.github.io/personal-website/setlist/index.html). A aplicação Go + Next.js abaixo é a versão com API e SSE de verdade, para executar localmente ou em hospedagem de serviços.
 
+A prévia agora inclui oito shows fictícios, filtros por gênero/cidade/status e ordenação refletidos na URL, contagem regressiva, faixa de destaques simulada, sintetizador gerado pelo navegador, apresentação da arquitetura, dados do show, mural de check-in, compartilhamento e painel com indicadores e ranking global. O selo **MODO DEMO** identifica o comportamento simulado. Os dados da prévia não são compartilhados entre visitantes.
+
 As páginas [Apoiar o SETLIST](https://agonisingbasher.github.io/personal-website/setlist/support.html) e [Sobre o SETLIST](https://agonisingbasher.github.io/personal-website/setlist/site-development.html) apresentam o apoio, a autoria e a ficha técnica no mesmo visual do projeto. O botão de retorno leva à seção de projetos do portfólio.
 
 ## Arquitetura
@@ -36,11 +38,15 @@ Para desenvolvimento sem Docker: execute `go run ./cmd/server` dentro de `api`; 
 | --- | --- | --- |
 | GET | `/healthz` | Saúde |
 | GET | `/shows` | Lista de shows |
+| GET | `/shows?genre=&city=&status=&sort=` | Filtra e ordena o catálogo |
 | GET | `/shows/{id}` | Show e candidatas |
 | POST | `/shows/{id}/vote` | Voto, `{"songId":"luzes"}` |
 | GET | `/shows/{id}/live` | Ranking em SSE |
 | POST | `/shows/{id}/checkin` | Presença, `{"name":"Ana","vibe":"indie"}` |
 | GET | `/stats` | Votos e vibes |
+| GET | `/ranking` | Top 10 global |
+| GET | `/shows/{id}/timeline` | Votos dos últimos 30 minutos |
+| GET | `/activity` | Check-ins recentes |
 
 Teste da API: `cd api && go test ./...`. Build do front: `cd web && npm install && npm run build`.
 
