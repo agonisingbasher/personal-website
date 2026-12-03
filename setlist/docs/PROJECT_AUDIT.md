@@ -85,3 +85,35 @@ O diretório `setlist/` reúne a demonstração estática, o serviço Go e o app
 7. **Documentação e deploy:** atualizar API, banco, segurança e instruções de execução; hospedar a aplicação dinâmica e o banco em infraestrutura compatível. Preservar GitHub Pages como demonstração estática, sem declarar que ela usa o backend.
 
 **Próximo passo sugerido:** revisar e aprovar as regras de votação e check-in do item 1. Em seguida implementar a persistência PostgreSQL e as migrations antes de iniciar autenticação ou painel administrativo.
+
+## Atualização — primeira entrega de persistência
+
+**Data:** 02/12/2026
+
+**Branch:** `codex/setlist-persistence-simulator`
+**Base:** revisão inicial acima; a demonstração publicada não foi alterada nem conectada ao banco.
+
+As decisões de votação e check-in foram aprovadas e implementadas na API Go local. PostgreSQL passou a ser a fonte de verdade da aplicação dinâmica. Foram adicionadas migrations versionadas e idempotentes para usuários, eventos, músicas, associação evento-música, sessões, votos, histórico, check-ins, atividade, outbox e configuração/identidades do simulador. A seed preserva os oito shows e as 24 músicas fictícias existentes. Votos simulados da página estática não são importados.
+
+A votação agora usa sessão convidada persistida, limite configurável por evento, mudança opcional, histórico e transação com bloqueio da linha do evento. Constraints garantem que música e evento correspondam; índices únicos impedem duplicidade. A implementação deixa espaço para mais de um voto por usuário quando o evento permitir, sem fixar a regra de um voto como limitação estrutural.
+
+Atividade durável e outbox são gravadas no mesmo commit dos votos/check-ins. SSE oferece `Last-Event-ID`, replay, snapshots de ranking, polling de recuperação e IDs de atividade persistentes. O check-in é opcional, aceita envio anônimo, guarda nome somente com visibilidade pública e consentimento, limita uma participação por sessão dentro do cooldown e aplica retenção.
+
+O simulador é um serviço separado, desligado por padrão e sujeito a uma variável explícita de inicialização e token administrativo. Usa agentes dedicados, elegibilidade e pesos configuráveis, teto horário persistido e travado dentro da transação; seus contadores são separados dos reais e a limpeza remove somente registros simulados. A página GitHub Pages continua como demonstração estática.
+
+### Validação desta entrega
+
+- A suíte Go existente foi executada antes da substituição do store em memória e passou (`handlers`, `store`).
+- Na implementação atual, `go test ./...` e `go vet ./...` passaram localmente. Os testes que precisam de PostgreSQL são ignorados quando `TEST_DATABASE_URL` não está configurada.
+- `npm run build` do Next.js passou.
+- Docker e PostgreSQL não estão disponíveis neste ambiente de execução; por isso, a integração real com banco, testes concorrentes em PostgreSQL e reinício de contêiner ainda não têm resultado local comprovado.
+- Foi adicionada uma pipeline que inicia PostgreSQL, roda `go test -race`, constrói os containers e verifica voto/sessão após reinício da API. O resultado dessa pipeline precisa ser consultado após o push da branch.
+
+### Limites restantes antes de uso público com identidade forte
+
+- Esta entrega usa sessão convidada persistente, não autenticação de usuário. A pessoa pode criar outra identidade limpando o cookie; isso não substitui login verificado.
+- Não há painel administrativo geral. O token administrativo nesta fase controla somente o simulador.
+- A lógica de migrações e as operações de banco ainda dependem da validação da pipeline com PostgreSQL real.
+- O deployment público e a conexão da demonstração estática com a API não fazem parte desta etapa.
+
+**Próxima ação:** revisar esta entrega e os resultados da pipeline antes de começar autenticação completa ou painel administrativo.
