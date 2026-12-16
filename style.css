@@ -47,8 +47,9 @@ img { max-width: 100%; }
 h1, h2, h3, p { margin-top: 0; }
 .hero h1 { margin: 20px 0 18px; font-size: clamp(3.5rem, 7.3vw, 6rem); font-weight: 600; letter-spacing: -.075em; line-height: .98; }
 .hero h1 span { color: var(--cyan); }
-.hero-description { max-width: 420px; margin-bottom: 29px; color: #b7b8ad; font-size: 1.05rem; }
-.hero-actions { display: flex; align-items: center; gap: 25px; }
+.hero-description { max-width: 420px; margin-bottom: 12px; color: #b7b8ad; font-size: 1.05rem; }
+.hero-availability { margin-bottom: 29px; color: #d8e6c3; font-weight: 600; }
+.hero-actions { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 14px; padding: 10px 16px; border: 1px solid transparent; border-radius: 3px; font-size: .83rem; font-weight: 700; text-decoration: none; transition: transform .2s ease, background .2s ease; }
 .button:hover { transform: translateY(-2px); }
 .button-primary { background: var(--cyan); color: #10212a; }
