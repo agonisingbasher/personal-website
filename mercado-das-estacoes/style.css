@@ -11,3 +11,14 @@
 .latest-update{padding-top:54px;padding-bottom:54px}.latest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:24px}.latest-grid article{background:#fff7e5;border:1px solid #c9a471;border-radius:12px;padding:22px;box-shadow:0 4px 0 #c9a47133}.latest-grid h3{margin:0 0 8px;color:#314b33}.latest-grid p{margin:0}.latest-test{border-left:3px solid #9e7747;padding:12px 18px;margin-top:22px;background:#e9dfc6}@media(max-width:700px){.latest-grid{grid-template-columns:1fr}}
 
 #galeria-v042 [hidden]{display:none!important}.v042-group{margin-top:32px}.v042-group .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.v042-group figure{margin:0}.v042-group img{width:100%;height:auto;display:block;border-radius:8px}.v042-group figcaption{padding:10px 0}@media(max-width:700px){.v042-group .gallery{grid-template-columns:1fr}}
+
+/* T11/T15/T18: summary, cover clarity and small-screen overflow fixes */
+.exec-summary{max-width:760px;margin:18px auto 6px;padding:16px 20px;border:1px solid #e4b26388;border-radius:12px;background:#182f2388;text-align:left}
+.exec-summary strong{display:block;color:var(--gold);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
+.exec-summary p{margin:0;line-height:1.6}
+.hero-copy .button{max-width:100%}
+img{max-width:100%}
+.seasons{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seasons article{min-width:0;overflow-wrap:break-word}
+@media(max-width:760px){.seasons{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.wrap{width:calc(100% - 28px)}.seasons{gap:10px}.seasons article{padding:14px}.seasons h3{font-size:1.15rem}.facts,.roadmap{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-copy{padding-inline:16px}.exec-summary{padding:14px 16px}header,footer{padding-inline:16px}}
