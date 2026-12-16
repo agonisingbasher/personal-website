@@ -349,6 +349,6 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
   .header-inner{justify-content:center;text-align:center;min-height:0;padding:12px 0 10px;gap:10px}
   .brand{justify-content:center;margin:0 auto}
   .main-nav{justify-content:center;flex-wrap:wrap;margin:0 auto}
-  .hero{padding-top:136px}
+  .hero{padding-top:142px}
 }
-@media(max-width:480px){.hero{padding-top:130px}}
+@media(max-width:480px){.hero{padding-top:136px}}
