@@ -340,3 +340,4 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 .skip-link:focus{top:12px}
 :focus-visible{outline:3px solid #0b7285;outline-offset:3px}
 @media(max-width:380px){.hero-actions .button{width:100%;justify-content:center}.header-inner{gap:10px}.main-nav{gap:12px}}
+@media(max-width:620px){.hero{padding-top:178px}.eyebrow{line-height:1.7}}
