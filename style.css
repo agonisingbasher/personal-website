@@ -324,3 +324,14 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 .sponsor-cta:hover{background:#852017}
 .sponsor-offer .sponsor-disclaimer{color:#647780}
 @media(max-width:760px){.sponsor-offer{border-top-color:#dae4e8}}
+
+/* T8-T9: project groups and demoted sponsorship */
+.project-group-heading{margin:34px 0 4px}.project-group-heading:first-child{margin-top:8px}
+.project-group-heading h3{margin:0 0 6px;font-size:clamp(1.35rem,2.4vw,1.8rem);letter-spacing:-.02em}
+.project-group-heading p{margin:0;max-width:720px;color:#52626d;line-height:1.6}
+.project-group-heading[hidden]{display:none!important}
+.sponsor-compact{padding:56px 0}
+.sponsor-compact .sponsor-card{padding:clamp(20px,3.5vw,36px);box-shadow:none}
+.sponsor-compact .sponsor-logo{width:84px;height:72px}
+.sponsor-compact .sponsor-brand h2{font-size:clamp(1.6rem,3vw,2.2rem)}
+@media(max-width:620px){.project-group-heading{margin-top:26px}.sponsor-compact{padding:42px 0}}
