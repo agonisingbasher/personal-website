@@ -352,3 +352,5 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
   .hero{padding-top:142px}
 }
 @media(max-width:480px){.hero{padding-top:136px}}
+
+@media(max-width:760px){.hero .eyebrow{text-align:center}}
