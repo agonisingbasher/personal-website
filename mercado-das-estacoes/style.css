@@ -22,3 +22,5 @@ img{max-width:100%}
 .seasons article{min-width:0;overflow-wrap:break-word}
 @media(max-width:760px){.seasons{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.wrap{width:calc(100% - 28px)}.seasons{gap:10px}.seasons article{padding:14px}.seasons h3{font-size:1.15rem}.facts,.roadmap{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-copy{padding-inline:16px}.exec-summary{padding:14px 16px}header,footer{padding-inline:16px}}
+
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#203529;color:#fff;padding:10px 16px;border-radius:6px}.skip-link:focus{top:12px}

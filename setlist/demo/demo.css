@@ -2,3 +2,5 @@
 
 .exec-summary{margin:28px 0}.exec-summary p:last-child{margin-bottom:0;line-height:1.65}
 @media(max-width:380px){.wrap{padding-inline:16px}.hero h1{overflow-wrap:break-word}}
+
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#111820;color:#fff;padding:10px 16px;border-radius:6px}.skip-link:focus{top:12px}
