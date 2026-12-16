@@ -341,3 +341,14 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 :focus-visible{outline:3px solid #0b7285;outline-offset:3px}
 @media(max-width:380px){.hero-actions .button{width:100%;justify-content:center}.header-inner{gap:10px}.main-nav{gap:12px}}
 @media(max-width:620px){.hero{padding-top:178px}.eyebrow{line-height:1.7}}
+
+/* Ajustes mobile a pedido de Felipe: topo centralizado, menos respiro, paleta coerente */
+.hero-availability{color:#a8e6f5}
+.hero-availability::before{content:"● ";color:var(--cyan);font-size:.7em;vertical-align:middle}
+@media(max-width:760px){
+  .header-inner{justify-content:center;text-align:center;min-height:0;padding:12px 0 10px;gap:10px}
+  .brand{justify-content:center;margin:0 auto}
+  .main-nav{justify-content:center;flex-wrap:wrap;margin:0 auto}
+  .hero{padding-top:136px}
+}
+@media(max-width:480px){.hero{padding-top:130px}}
