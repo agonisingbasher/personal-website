@@ -419,3 +419,31 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
   #patrocinio .sponsor-logo { width: 64px; height: 64px; }
   #patrocinio .sponsor-cta { width: 100%; }
 }
+
+/* Rodapé — Horizonte de Encerramento (celular primeiro) */
+.pf-footer{position:relative;overflow:hidden;border-top:1px solid rgba(87,215,245,.28);background:radial-gradient(ellipse at 50% -40%,rgba(87,215,245,.14),transparent 55%),linear-gradient(180deg,#0d151d,#0a0f14);color:#f4f3ed;font-family:var(--sans)}
+.pf-footer::before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(87,215,245,.85) 50%,transparent)}
+.pf-footer__inner{width:min(1120px,calc(100% - 40px));margin-inline:auto;padding:28px 0 20px;display:grid;gap:18px}
+.pf-footer__identity{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.pf-footer__brand{display:inline-flex;align-items:center;gap:10px;min-height:48px;color:inherit;text-decoration:none}
+.pf-footer__views{display:inline-flex;align-items:center;min-height:34px;padding:6px 12px;border:1px solid rgba(87,215,245,.28);border-radius:999px;background:rgba(87,215,245,.07)}
+.pf-footer__views img{display:block;max-width:100%;height:auto}
+.pf-footer__actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-footer__action{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 14px;border-radius:12px;text-decoration:none;font-weight:700;line-height:1.25;text-align:center;overflow-wrap:anywhere;transition:transform .18s ease,border-color .18s ease,background-color .18s ease}
+.pf-footer__action--primary{border:1px solid rgba(87,215,245,.55);background:linear-gradient(180deg,rgba(87,215,245,.18),rgba(87,215,245,.07));color:#eaf9ff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.pf-footer__action--secondary{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:#d8e2e8}
+.pf-footer__action:hover{transform:translateY(-1px)}
+.pf-footer__action--primary:hover{border-color:rgba(87,215,245,.85)}
+.pf-footer__action--secondary:hover{border-color:rgba(255,255,255,.38);color:#fff}
+.pf-footer__action-icon{flex:none;color:var(--cyan);transition:transform .18s ease}
+.pf-footer__action:hover .pf-footer__action-icon{transform:translate(2px,-2px)}
+.pf-footer__top{justify-self:end;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 4px;color:#aebbc2;text-decoration:none;font:500 .78rem var(--mono);letter-spacing:.06em;text-transform:uppercase;transition:color .18s ease}
+.pf-footer__top:hover{color:var(--cyan);text-decoration:underline;text-underline-offset:4px}
+.pf-footer__top-icon{color:var(--cyan);transition:transform .18s ease}
+.pf-footer__top:hover .pf-footer__top-icon{transform:translateY(-2px)}
+.pf-footer__brand:focus-visible,.pf-footer__action:focus-visible,.pf-footer__top:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.pf-footer__signature{border-top:1px solid rgba(255,255,255,.08);background:rgba(0,0,0,.18)}
+.pf-footer__signature-inner{width:min(1120px,calc(100% - 40px));margin-inline:auto;padding:14px 0 18px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between;color:#93a3ab;font:500 .72rem var(--mono);letter-spacing:.05em;text-transform:uppercase}
+.pf-footer__credit,.pf-footer__meta{margin:0}
+@media(min-width:720px){.pf-footer__inner{grid-template-columns:minmax(220px,1fr) auto auto;align-items:center;padding:36px 0 26px}.pf-footer__identity{flex-direction:column;align-items:flex-start;gap:10px}.pf-footer__actions{display:flex}.pf-footer__action{padding-inline:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pf-footer__action,.pf-footer__action-icon,.pf-footer__top,.pf-footer__top-icon{transition:none}.pf-footer__action:hover,.pf-footer__action:hover .pf-footer__action-icon,.pf-footer__top:hover .pf-footer__top-icon{transform:none}}
