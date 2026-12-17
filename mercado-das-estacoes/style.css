@@ -12,16 +12,13 @@
 
 #galeria-v042 [hidden]{display:none!important}.v042-group{margin-top:32px}.v042-group .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.v042-group figure{margin:0}.v042-group img{width:100%;height:auto;display:block;border-radius:8px}.v042-group figcaption{padding:10px 0}@media(max-width:700px){.v042-group .gallery{grid-template-columns:1fr}}
 
-/* T11/T15/T18: summary, cover clarity and small-screen overflow fixes */
-.exec-summary{max-width:760px;margin:18px auto 6px;padding:16px 20px;border:1px solid #e4b26388;border-radius:12px;background:#182f2388;text-align:left}
-.exec-summary strong{display:block;color:var(--gold);font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px}
-.exec-summary p{margin:0;line-height:1.6}
+/* T11/T15/T18: cover clarity and small-screen overflow fixes */
 .hero-copy .button{max-width:100%}
 img{max-width:100%}
 .seasons{grid-template-columns:repeat(4,minmax(0,1fr))}
 .seasons article{min-width:0;overflow-wrap:break-word}
 @media(max-width:760px){.seasons{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:380px){.wrap{width:calc(100% - 28px)}.seasons{gap:10px}.seasons article{padding:14px}.seasons h3{font-size:1.15rem}.facts,.roadmap{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-copy{padding-inline:16px}.exec-summary{padding:14px 16px}header,footer{padding-inline:16px}}
+@media(max-width:380px){.wrap{width:calc(100% - 28px)}.seasons{gap:10px}.seasons article{padding:14px}.seasons h3{font-size:1.15rem}.facts,.roadmap{grid-template-columns:repeat(3,minmax(0,1fr))}.hero-copy{padding-inline:16px}header,footer{padding-inline:16px}}
 
 .skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#203529;color:#fff;padding:10px 16px;border-radius:6px}.skip-link:focus{top:12px}
 .facts,.roadmap{grid-template-columns:repeat(3,minmax(0,1fr))}

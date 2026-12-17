@@ -283,7 +283,7 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 @media(max-width:350px){.project-filter{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.project-filter{transition:none}}
 
-/* Sponsored partner section before the biography */
+/* Sponsored partner section after contact */
 .sponsor{background:#101d28;color:#f2f7fa}
 .sponsor-heading{display:flex;align-items:center;gap:18px;margin-bottom:22px}
 .sponsor-heading .eyebrow{color:#90cde0;margin:0}
@@ -307,23 +307,6 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 /* Ademicon brand artwork inside sponsor card */
 .sponsor-logo{display:block;flex:none;width:112px;height:96px;object-fit:contain;border-radius:9px;background:#cf3026;box-shadow:0 8px 25px #030d162e}
 @media(max-width:600px){.sponsor-logo{width:90px;height:80px}.sponsor-brand{gap:13px}}
-
-/* Light Ademicon sponsorship card on the portfolio (2026-11-30) */
-.sponsor{background:#f5f8f9;color:#17212a}
-.sponsor-heading .eyebrow{color:#9b3632}
-.sponsor-accent{background:linear-gradient(90deg,#bd4540,transparent)}
-.sponsor-card{background:#fff;border-color:#dee6e8;box-shadow:0 14px 42px #19283014}
-.sponsor-kicker{color:#a43b35}
-.sponsor-brand h2{color:#17212a}
-.sponsor-brand .heading-period{color:#bb3d34}
-.sponsor-brand-subtitle{color:#53636d}
-.sponsor-offer{border-left-color:#dae4e8}
-.sponsor-offer h3{color:#202e36}
-.sponsor-offer>p{color:#52626d}
-.sponsor-cta{background:#ad2720;color:#fff!important}
-.sponsor-cta:hover{background:#852017}
-.sponsor-offer .sponsor-disclaimer{color:#647780}
-@media(max-width:760px){.sponsor-offer{border-top-color:#dae4e8}}
 
 /* T8-T9: project groups and demoted sponsorship */
 .project-group-heading{margin:34px 0 4px}.project-group-heading:first-child{margin-top:8px}
@@ -371,15 +354,68 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
   color: #c1edfa;
   font: 500 .82rem/1.4 var(--mono);
 }
+/* Parceria — painel de marca e oferta */
+#patrocinio {
+  background: linear-gradient(170deg, #0c1a27, #050c14 80%);
+  color: #f6fbff;
+}
+#patrocinio .sponsor-heading .eyebrow { color: #81ebff; line-height: 1.5; }
+#patrocinio .sponsor-accent { background: linear-gradient(90deg,#54daff77,transparent); }
+#patrocinio .sponsor-card {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0;
+  padding: 0;
+  align-items: stretch;
+  background: #0c1926;
+  border: 1px solid #29485c;
+  border-radius: 24px 6px;
+}
+#patrocinio .sponsor-brand {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 23px 0 0 5px;
+  background: radial-gradient(ellipse at left bottom,#10516a,#0a253b 70%);
+  padding: clamp(24px, 4vw, 54px);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+}
+#patrocinio .sponsor-brand::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-radial-gradient(circle at 105% -5%,transparent 0 18px,#50dcff36 19px,transparent 20px);
+  mask-image: linear-gradient(215deg,#000 10%,transparent 57%);
+}
+#patrocinio .sponsor-logo { width: 84px; height: 84px; border-radius: 18px; }
+#patrocinio .sponsor-kicker { color: #9beaff; line-height: 1.6; }
+#patrocinio .sponsor-brand h2 { font-size: clamp(2rem,3.4vw,3rem); }
+#patrocinio .sponsor-brand-subtitle { color: #d1e7f1; max-width: 30ch; }
+#patrocinio .sponsor-offer { border: 0; padding: clamp(24px,4vw,52px); min-width: 0; }
+#patrocinio .sponsor-cta {
+  background: #bf2822;
+  color: white !important;
+  border-radius: 9px;
+  text-align: center;
+  max-width: 100%;
+}
+#patrocinio .sponsor-cta:hover { background: #a51d19; }
 #patrocinio .sponsor-disclaimer {
-  color: #455862;
+  border-top: 1px solid #314858;
+  margin-top: 24px;
+  padding-top: 16px;
+  color: #bed3e2;
   font-size: .875rem;
   line-height: 1.55;
 }
-#patrocinio .sponsor-cta:focus-visible {
-  outline: 3px solid #103f54;
-  outline-offset: 4px;
-}
-#patrocinio .sponsor-card:focus-within {
-  box-shadow: 0 0 0 2px #103f54;
+#patrocinio .sponsor-cta:focus-visible { outline: 3px solid #74eaff; outline-offset: 4px; }
+#patrocinio .sponsor-card:focus-within { border-color: #74eaff; }
+@media(max-width:760px) {
+  #patrocinio .sponsor-card { grid-template-columns: minmax(0,1fr); }
+  #patrocinio .sponsor-brand { border-radius: 23px 5px 0 0; gap: 16px; }
+  #patrocinio .sponsor-logo { width: 64px; height: 64px; }
+  #patrocinio .sponsor-cta { width: 100%; }
 }
