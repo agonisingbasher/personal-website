@@ -354,3 +354,32 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 @media(max-width:480px){.hero{padding-top:136px}}
 
 @media(max-width:760px){.hero .eyebrow{text-align:center}}
+
+.hero-copy .hero-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  max-width: 23rem;
+  padding: 0;
+  list-style: none;
+}
+.hero-stack > li {
+  padding: .28rem .42rem;
+  border: 1px solid #335462;
+  border-radius: .4rem;
+  background: #162732;
+  color: #c1edfa;
+  font: 500 .82rem/1.4 var(--mono);
+}
+#patrocinio .sponsor-disclaimer {
+  color: #455862;
+  font-size: .875rem;
+  line-height: 1.55;
+}
+#patrocinio .sponsor-cta:focus-visible {
+  outline: 3px solid #103f54;
+  outline-offset: 4px;
+}
+#patrocinio .sponsor-card:focus-within {
+  box-shadow: 0 0 0 2px #103f54;
+}
