@@ -1,0 +1,60 @@
+/* Small independent layers. All content has its normal resting state without JS. */
+[data-atmosphere] { --trail:#49dbff; --glint:#d3fcff; --period:12s }
+[data-atmosphere="shop"] { --trail:#ff7929; --glint:#ffd781; --period:9s }
+[data-atmosphere="harvest"] { --trail:#d49739; --glint:#c5dc82; --period:16s }
+[data-atmosphere="stage"] { --trail:#fa776a; --glint:#ffe27d; --period:8s }
+[data-atmosphere="field"] { --trail:#8bb764; --glint:#ffdd85; --period:15s }
+[data-atmosphere="signal"] { --trail:#cb4c52; --glint:#ffe4b5; --period:18s }
+[data-atmosphere="forest"] { --trail:#42c595; --glint:#ffda85; --period:17s }
+[data-atmosphere="stream"] { --trail:#bc8cff; --glint:#69e6ff; --period:10s }
+[data-atmosphere] :where(a,button,summary,[tabindex="0"]):focus-visible {
+  outline:3px solid var(--trail);outline-offset:3px;
+  box-shadow:0 0 0 3px #102338;
+}
+@media(prefers-reduced-motion:no-preference){
+  .atmosphere {
+    position:fixed;inset:0 0 auto;height:3px;overflow:hidden;
+    pointer-events:none;z-index:9999;contain:strict;
+  }
+  .atmosphere::before {
+    content:"";display:block;height:100%;width:46%;
+    background:linear-gradient(90deg,transparent,var(--trail) 57%,var(--glint) 73%,transparent);
+    animation:amb-current var(--period) ease-in-out infinite alternate;
+  }
+  .atmosphere::after{
+    content:"";position:absolute;inset:0;
+    background:linear-gradient(90deg,transparent 5%,var(--trail),transparent 55%,var(--glint),transparent);
+    opacity:.24;
+  }
+  [data-atmosphere="signal"] .atmosphere::before{background:repeating-linear-gradient(90deg,var(--trail) 0 8px,transparent 8px 13px);opacity:.65}
+  [data-atmosphere="stage"] .atmosphere::before{background:repeating-linear-gradient(90deg,var(--glint) 0 2px,transparent 2px 6px);mask-image:linear-gradient(90deg,transparent,black,transparent)}
+  [data-atmosphere="harvest"] .atmosphere::before{background:linear-gradient(90deg,transparent,#93ca7d,#edbb4c,#c97049,#a3e0e8,transparent)}
+  [data-atmosphere="field"] .atmosphere::before{background:linear-gradient(90deg,transparent,var(--trail),var(--glint),transparent);clip-path:polygon(0 0,48% 0,48% 100%,51% 100%,51% 0,53% 0,53% 100%,56% 100%,56% 0,100% 0,100% 100%,0 100%)}
+  [data-drift]:is(.status-dot,.timeline-dot,.oot-state-dot,.dot,.art-spark){animation:amb-breathe 4s ease-in-out infinite alternate}
+  [data-drift]:is(.art-orbit,.oot-art-orbit,.rounded-full){animation:amb-orbit 10s ease-in-out infinite alternate}
+  [data-drift]:is(.orbit-two,.oot-art-orbit-two,.spark-two){animation-delay:-4s;animation-direction:alternate-reverse}
+  [data-drift]:is(.art-card,svg.stack){animation:amb-lift 6s ease-in-out infinite alternate}
+  html[data-atmosphere="stage"] .hero-art i{animation-name:amb-bars;animation-play-state:paused}
+  html[data-atmosphere="stage"] .hero-art i[data-drift]{animation-play-state:running}
+  [data-atmosphere="stage"] .reveal{animation:none}
+  html[data-atmosphere="signal"] .reveal-on-scroll{opacity:1;transform:none;transition:none}
+  [data-atmosphere]:not([data-atmosphere="arena"]) :where(nav a,.btn,.button,.project-link,.release-main-link,.back-link,.lang-link,.actions a,.show-card) {
+    transition:translate .23s ease-out;
+  }
+  @media (hover:hover){
+    [data-atmosphere]:not([data-atmosphere="arena"]) :where(nav a,.btn,.button,.project-link,.release-main-link,.back-link,.lang-link,.actions a,.show-card):is(:hover,:focus-visible){
+      translate:0 -2px;
+    }
+  }
+  @keyframes amb-current {from{transform:translateX(-34%);opacity:.55}to{transform:translateX(158%);opacity:.98}}
+  @keyframes amb-breathe {from{opacity:.66;scale:.93}to{opacity:1;scale:1.06}}
+  @keyframes amb-lift {from{translate:0 2px}to{translate:0 -5px}}
+  @keyframes amb-orbit {from{scale:.96;opacity:.65}to{scale:1;opacity:1}}
+  @keyframes amb-bars {to{transform:scaleY(.55)}}
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-atmosphere],html[data-atmosphere] *,html[data-atmosphere] *::before,html[data-atmosphere] *::after{
+    animation:none!important;transition:none!important;scroll-behavior:auto!important;
+  }
+  html[data-atmosphere] .reveal-on-scroll{opacity:1!important;transform:none!important}
+}
