@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+<defs>
+<radialGradient id="bg" cx=".28" cy=".45" r=".83"><stop stop-color="#0b4562"/><stop offset="1" stop-color="#030b1e"/></radialGradient>
+<linearGradient id="edge" x2=".55" y2="1"><stop stop-color="#8ffff4"/><stop offset="1" stop-color="#3084ff"/></linearGradient>
+<pattern id="grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" stroke="#66dbff" opacity=".1" fill="none"/></pattern>
+</defs>
+<path fill="url(#bg)" d="M0 0h1200v630H0z"/><path fill="url(#grid)" d="M0 0h1200v630H0z"/>
+<g fill="none" stroke="#50dae7" opacity=".4"><circle cx="274" cy="312" r="190" stroke-dasharray="2 10" stroke-width="4"/><circle cx="274" cy="312" r="171"/></g>
+<path d="M274 173L395 221V304Q395 395 274 461Q153 395 153 304V221Z" fill="#08213e" stroke="url(#edge)" stroke-width="14"/>
+<path d="M238 274L201 310 238 346M310 274L347 310 310 346M289 254L259 366" stroke="#80fff1" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="490" y="335" fill="#f5fcff" font-family="Arial,sans-serif" font-size="88" font-weight="700" letter-spacing="-3">PromptGuard</text>
+<text x="496" y="402" fill="#70e8ff" font-family="monospace" font-size="33" letter-spacing="6">/ DevAudit</text>
+</svg>
