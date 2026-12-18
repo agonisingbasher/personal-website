@@ -7,18 +7,48 @@
   <title>Apoiar os Futuros Projetos — AgonisingBasher</title>
   <link rel="stylesheet" href="style.css">
   <style>
-    .support{min-height:100vh;padding:120px 0 70px;background:#111820;color:#f4f3ed}
-    .support-card{max-width:720px;margin:auto;padding:clamp(26px,5vw,52px);border:1px solid #ffffff25;background:#18222d;box-shadow:0 28px 80px #0006}
-    .support h1{font-size:clamp(2.7rem,7vw,5.2rem);line-height:.94;margin:18px 0}
-    .support h1 span{color:var(--cyan)}
-    .support p{max-width:57ch;color:#bcc5c7}
-    .pix{display:grid;grid-template-columns:190px 1fr;gap:32px;align-items:center;margin-top:32px;padding-top:32px;border-top:1px solid #ffffff2a}
-    .pix img{width:190px;background:#fff;padding:10px}
-    .pix code{display:block;padding:15px;overflow-wrap:anywhere;background:#0d151d;color:var(--cyan);font:500 .8rem var(--mono)}
-    .button{display:inline-block;margin-top:18px}
-    .back{display:inline-block;margin-top:35px;color:var(--cyan);font:500 .78rem var(--mono)}
-    @media(max-width:560px){.pix{grid-template-columns:1fr}.pix img{width:min(190px,100%)}}
-  </style>
+:root{color-scheme:dark;--bg:#040b16;--line:rgba(56,189,248,.28);--cyan:#38bdf8;--cyan2:#7dd3fc;--text:#f2f7fc;--muted:#a9bfd3}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);background:radial-gradient(720px 420px at 85% -10%,rgba(56,189,248,.16),transparent 60%),radial-gradient(560px 380px at -10% 110%,rgba(14,116,233,.14),transparent 60%),var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(rgba(125,211,252,.14) 1px,transparent 1px);background-size:26px 26px;mask-image:linear-gradient(to bottom,black,transparent 78%)}
+.support{position:relative;min-height:100dvh;display:grid;place-items:center;padding:20px 16px 36px}
+.container{width:min(920px,100%)}
+.support-topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px;animation:rise .55s ease both}
+.support-brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:800;letter-spacing:.14em;font-size:.82rem;min-height:44px}
+.support-brand span{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;color:var(--cyan2);background:rgba(56,189,248,.08)}
+.support-lang{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.support-lang button{min-width:44px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(7,20,38,.72);color:var(--muted);font:inherit;font-weight:700;cursor:pointer;transition:transform .18s ease,border-color .18s ease,color .18s ease,background .18s ease}
+.support-lang button:hover{transform:translateY(-1px);color:var(--text);border-color:var(--cyan)}
+.support-lang button[aria-pressed="true"],.support-lang button[aria-current="true"]{background:var(--cyan);border-color:var(--cyan);color:#03263d}
+.eyebrow{margin:0 0 14px;color:var(--cyan2);font-size:.78rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase;animation:rise .55s .05s ease both}
+.support-card{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:22px;padding:clamp(24px,5vw,44px);background:linear-gradient(160deg,rgba(16,42,72,.92),rgba(5,15,29,.96));box-shadow:0 24px 70px rgba(0,0,0,.45),0 18px 50px rgba(56,189,248,.08);animation:rise .6s .1s ease both}
+.support-card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,var(--cyan),transparent)}
+.support-status{display:inline-flex;align-items:center;gap:8px;margin:0 0 16px;padding:7px 11px;border:1px solid var(--line);border-radius:999px;color:var(--cyan2);font-size:.72rem;font-weight:800;letter-spacing:.18em}
+.support-status i{width:8px;height:8px;border-radius:50%;background:#34d399;animation:pulse 2.2s infinite}
+h1{margin:0;font-size:clamp(2rem,6vw,3.4rem);line-height:1.04;letter-spacing:-.03em}
+h1 em{font-style:normal;color:var(--cyan)}
+.support-lead{max-width:62ch;margin:16px 0 0;color:var(--muted);font-size:1.05rem;line-height:1.65}
+.pix{display:grid;gap:22px;margin-top:30px;align-items:stretch}
+.pix-qr-wrap{display:grid;place-items:center;padding:20px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(260px 200px at 50% 0,rgba(56,189,248,.14),transparent),rgba(4,11,22,.55)}
+.pix-qr{width:min(250px,72vw);height:auto;border-radius:14px;background:#fff;padding:10px;box-shadow:0 14px 36px rgba(0,0,0,.35)}
+.pix-panel{display:flex;flex-direction:column;gap:12px;padding:20px;border:1px solid var(--line);border-radius:18px;background:rgba(4,11,22,.45)}
+.pix-panel .eyebrow{margin:0;animation:none}
+.pix-panel p{margin:0;color:var(--muted);line-height:1.6}
+.pix-panel code{display:block;overflow-wrap:anywhere;padding:14px;border:1px dashed rgba(125,211,252,.45);border-radius:12px;background:#03101f;color:var(--cyan2);font-size:.92rem;line-height:1.55}
+.support-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 20px;border-radius:12px;border:1px solid var(--line);font:inherit;font-weight:800;text-decoration:none;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),#0ea5e9);border-color:transparent;color:#03263d;box-shadow:0 12px 28px rgba(14,165,233,.28)}
+.btn-ghost{background:rgba(56,189,248,.06);color:var(--text)}
+.btn-ghost:hover{border-color:var(--cyan)}
+.pix-panel .btn{width:100%;margin-top:auto}
+a:focus-visible,button:focus-visible{outline:3px solid var(--cyan2);outline-offset:3px}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+@media(min-width:760px){.pix{grid-template-columns:300px 1fr}}
+@media(max-width:560px){.support{place-items:start center;padding-top:16px}.support-actions .btn{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
   <style>
     .support-topbar{display:flex;justify-content:flex-end;margin-bottom:22px}
     .page-lang{display:inline-flex;gap:5px}
@@ -45,18 +75,25 @@
       </div>
       <p class="eyebrow" data-i18n="suEyebrow">APOIO AO DESENVOLVIMENTO</p>
       <section class="support-card">
-        <h1 data-i18n-html="suTitle">Apoiar os<br><span>Futuros Projetos.</span></h1>
+        <p class="support-status"><i aria-hidden="true"></i><span data-i18n="suStatus">PIX · APOIO DIRETO</span></p>
+      <h1 data-i18n-html="suTitle">Apoiar os<br><span>Futuros Projetos.</span></h1>
         <p data-i18n="suLead">Se o trabalho te ajudou ou te divertiu, você pode contribuir com qualquer valor. Cada apoio ajuda a manter os experimentos, jogos e próximos projetos em movimento.</p>
         <div class="pix">
+        <div class="pix-qr-wrap">
           <img src="assets/pix-support-qr.png" alt="QR Code Pix para apoiar os futuros projetos" data-i18n-alt="suQrAlt">
-          <div>
+        </div>
+          <div class="pix-panel">
             <p class="eyebrow" data-i18n="suPixTag">PIX · VALOR LIVRE</p>
             <p data-i18n="suPixText">Escaneie o QR Code no app do seu banco ou copie a chave abaixo.</p>
             <code id="chave-pix">651ffdb7-487f-48d7-9fa8-a56469306f04</code>
-            <button class="button button-primary" type="button" id="copiar-chave" data-chave="651ffdb7-487f-48d7-9fa8-a56469306f04" data-i18n="suCopy">Copiar chave Pix</button>
+            <button class="btn btn-primary" type="button" id="copiar-chave" data-chave="651ffdb7-487f-48d7-9fa8-a56469306f04" data-i18n="suCopy">Copiar chave Pix</button>
           </div>
         </div>
-        <a class="back lang-link" href="index.html" data-i18n="suBack">← Voltar ao site</a>
+        <nav class="support-actions" aria-label="Apoiar">
+        <a class="btn btn-primary lang-link" href="index.html" data-i18n="suBack">Voltar ao portfólio</a>
+        <a class="btn btn-ghost lang-link" href="index.html#projetos" data-i18n="suProjects">Ver projetos</a>
+        <a class="btn btn-ghost" href="https://agonisingbasher.github.io/Stack-Arena/?lang=pt-BR" data-i18n="suPlay">Jogar Stack Arena</a>
+      </nav>
       </section>
     </div>
   </main>
@@ -74,7 +111,7 @@
         suPixText: "Escaneie o QR Code no app do seu banco ou copie a chave abaixo.",
         suCopy: "Copiar chave Pix",
         suCopied: "Chave copiada ✓",
-        suBack: "← Voltar ao site"
+        suBack: "← Voltar ao site", suStatus: "PIX · APOIO DIRETO", suProjects: "Ver projetos", suPlay: "Jogar Stack Arena"
       },
       en: {
         pageTitle: "Support the Future Projects — AgonisingBasher",
@@ -88,7 +125,7 @@
         suPixText: "Scan the QR code in your banking app or copy the key below.",
         suCopy: "Copy Pix key",
         suCopied: "Key copied ✓",
-        suBack: "← Back to the site"
+        suBack: "← Back to the site", suStatus: "PIX · DIRECT SUPPORT", suProjects: "View projects", suPlay: "Play Stack Arena"
       },
       es: {
         pageTitle: "Apoyar los Futuros Proyectos — AgonisingBasher",
@@ -102,7 +139,7 @@
         suPixText: "Escanea el código QR en la app de tu banco o copia la clave de abajo.",
         suCopy: "Copiar clave Pix",
         suCopied: "Clave copiada ✓",
-        suBack: "← Volver al sitio"
+        suBack: "← Volver al sitio", suStatus: "PIX · APOYO DIRECTO", suProjects: "Ver proyectos", suPlay: "Jugar Stack Arena"
       },
       fr: {
         pageTitle: "Soutenir les Futurs Projets — AgonisingBasher",
@@ -116,7 +153,7 @@
         suPixText: "Scannez le QR code dans l'application de votre banque ou copiez la clé ci-dessous.",
         suCopy: "Copier la clé Pix",
         suCopied: "Clé copiée ✓",
-        suBack: "← Retour au site"
+        suBack: "← Retour au site", suStatus: "PIX · SOUTIEN DIRECT", suProjects: "Voir les projets", suPlay: "Jouer à Stack Arena"
       }
     };
   </script>
