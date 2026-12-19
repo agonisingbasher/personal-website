@@ -98,7 +98,7 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 .project-fnaf .project-image { height: 250px; aspect-ratio: auto; background: #10151e; }
 .project-fnaf .project-image img { object-fit: cover; object-position: 52% center; }
 .project-fnaf .project-image::after, .project-fnaf .project-image-tag, .project-fnaf .image-arrow { display: revert; }
-.project-image:hover img { transform: scale(1.04); }
+.project-image:hover img, .project-image:focus-visible img, .project-image:hover .techstore-art, .project-image:focus-visible .techstore-art { transform: scale(1.04); }
 .project-image::after { position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, #1118); content: ""; }
 .project-image-tag { position: absolute; z-index: 1; bottom: 15px; left: 17px; padding: 5px 8px; background: #111820db; color: #f4f3ed; font: .58rem var(--mono); letter-spacing: .07em; }
 .image-arrow { position: absolute; z-index: 1; top: 14px; right: 14px; display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #ffffff8c; border-radius: 50%; background: #1118204a; color: white; }
@@ -255,7 +255,7 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 
 /* TechStore: portfolio project cover */
 .project-techstore .project-image { background: #0c1424; }
-.techstore-art { display:flex; position:relative; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; min-height:260px; height:100%; overflow:hidden; background:radial-gradient(circle at 65% 25%,#ea580c55,transparent 46%),linear-gradient(135deg,#101827,#182940 70%,#0c1424); color:#fff; }
+.techstore-art { display:flex; position:relative; flex-direction:column; align-items:center; justify-content:center; gap:10px; width:100%; min-height:260px; height:100%; overflow:hidden; background:radial-gradient(circle at 65% 25%,#ea580c55,transparent 46%),linear-gradient(135deg,#101827,#182940 70%,#0c1424); color:#fff; transition:transform .45s ease; }
 .techstore-art::before,.techstore-art::after { content:""; position:absolute; width:180px; height:180px; border:1px solid #ff822a44; border-radius:34px; transform:rotate(35deg); }
 .techstore-art::before { top:-100px; right:-58px; }
 .techstore-art::after { bottom:-128px; left:-55px; width:240px; height:240px; }
