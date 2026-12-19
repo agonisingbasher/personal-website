@@ -447,3 +447,37 @@ h2 { margin: 10px 0 0; font-size: clamp(2.1rem, 4vw, 3.25rem); font-weight: 600;
 .pf-footer__credit,.pf-footer__meta{margin:0}
 @media(min-width:720px){.pf-footer__inner{grid-template-columns:minmax(220px,1fr) auto auto;align-items:center;padding:36px 0 26px}.pf-footer__identity{flex-direction:column;align-items:flex-start;gap:10px}.pf-footer__actions{display:flex}.pf-footer__action{padding-inline:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pf-footer__action,.pf-footer__action-icon,.pf-footer__top,.pf-footer__top-icon{transition:none}.pf-footer__action:hover,.pf-footer__action:hover .pf-footer__action-icon,.pf-footer__top:hover .pf-footer__top-icon{transform:none}}
+
+/* Consistent project cards across professional and creative groups. */
+.project-grid .project-card { display:flex; flex-direction:column; min-width:0; }
+.project-grid .project-image { flex:none; }
+.project-grid .project-oot .project-image { height:250px; aspect-ratio:auto; }
+.project-grid .project-oot .project-image img { object-fit:contain; }
+.project-grid .project-oot .image-arrow { display:grid; }
+.project-grid .project-content { display:flex; flex:1; flex-direction:column; min-width:0; }
+.project-grid .project-meta { align-items:flex-start; color:#5b625c; line-height:1.4; min-height:2.8em; }
+.project-grid .project-meta > span:first-child { min-width:0; }
+.project-grid .project-status { flex:0 0 auto; max-width:48%; text-align:right; justify-content:flex-end; }
+.project-grid .project-content > p { min-height:0; }
+.project-grid .project-bottom { display:flex; flex-direction:column; align-items:stretch; margin-top:auto; gap:10px; }
+.project-grid .tag-list { align-content:flex-start; }
+.project-grid .project-actions { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:4px 12px; }
+.project-grid .project-link { display:inline-flex; align-items:center; min-height:40px; gap:4px; line-height:1.3; color:#24576b; }
+.project-grid .project-link span { margin-left:0; }
+.project-grid .project-link-secondary { margin-left:auto; }
+.project-grid .project-link:hover { text-decoration:underline; text-underline-offset:3px; }
+.project-grid .project-link:focus-visible { outline:3px solid #28bce5; outline-offset:2px; border-radius:2px; }
+.project-grid .project-image:focus-visible { outline:3px solid #28bce5; outline-offset:-4px; z-index:2; }
+.project-grid .techstore-art { min-height:0; }
+@media(min-width:992px) { .project-grid .tag-list { min-height:48px; } }
+@media(max-width:800px) { .project-grid .project-fnaf .project-image,.project-grid .project-oot .project-image { height:205px; } }
+@media(max-width:620px) { .project-grid .project-fnaf .project-image,.project-grid .project-oot .project-image { height:clamp(195px,58vw,270px); } .project-grid .project-meta { min-height:0; } }
+/* Stable alignment independent of Bootstrap gutters or the number of visible cards. */
+.project-grid.row { display:grid; grid-template-columns:minmax(0,1fr); gap:18px; margin:0; }
+.project-grid.row > * { width:auto; max-width:100%; margin-top:0; }
+.project-grid.row > .project-group-heading { grid-column:1/-1; margin-top:26px; padding-inline:0; }
+.project-grid.row > .project-group-heading:first-child { margin-top:8px; }
+.project-grid .image-arrow { font-size:0; }
+.project-grid .image-arrow::before { content:""; width:12px; height:12px; border-right:1.5px solid currentColor; border-top:1.5px solid currentColor; transform:translate(1px,-1px); }
+.project-grid .image-arrow::after { content:""; position:absolute; width:15px; height:1.5px; background:currentColor; transform:rotate(-45deg); }
+@media(min-width:992px) { .project-grid.row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px; } }

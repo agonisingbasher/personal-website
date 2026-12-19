@@ -302,6 +302,13 @@ const languageButtons = document.querySelectorAll("[data-lang-option]");
 const languageMeta = document.querySelector('meta[name="description"]');
 const languageStorageKey = "agonisingbasher-language";
 
+// Shared project-card labels and consistent numbered categories.
+Object.assign(translations["pt-BR"], {"p03_badge": "03 — DESENVOLVIMENTO FULL-STACK", "brasaMeta": "04 — DESENVOLVIMENTO FRONT-END", "p03_subtitle": "— Analisador de código e prompts", "brasaSubtitle": "— Hamburgueria Premium", "mercadoSubtitle": "— Simulador de comércio", "projectDemoLink": "Abrir demo ao vivo", "projectRepoLink": "Ver código no GitHub"});
+Object.assign(translations["en"], {"p03_badge": "03 — FULL-STACK DEVELOPMENT", "brasaMeta": "04 — FRONT-END DEVELOPMENT", "p03_subtitle": "— Code and prompt analyzer", "brasaSubtitle": "— Premium Burger Restaurant", "mercadoSubtitle": "— Trading simulator", "projectDemoLink": "Open live demo", "projectRepoLink": "View code on GitHub"});
+Object.assign(translations["es"], {"p03_badge": "03 — DESARROLLO FULL-STACK", "brasaMeta": "04 — DESARROLLO FRONT-END", "p03_subtitle": "— Analizador de código y prompts", "brasaSubtitle": "— Hamburguesería Premium", "mercadoSubtitle": "— Simulador de comercio", "projectDemoLink": "Abrir demo en vivo", "projectRepoLink": "Ver código en GitHub"});
+Object.assign(translations["fr"], {"p03_badge": "03 — DÉVELOPPEMENT FULL-STACK", "brasaMeta": "04 — DÉVELOPPEMENT FRONT-END", "p03_subtitle": "— Analyseur de code et de prompts", "brasaSubtitle": "— Restaurant de burgers premium", "mercadoSubtitle": "— Simulateur de commerce", "projectDemoLink": "Ouvrir la démo en ligne", "projectRepoLink": "Voir le code sur GitHub"});
+for (const t of Object.values(translations)) { for (const key of ["stardewSubtitle", "fnafSubtitle", "ootCardSubtitle"]) { if (t[key] && !t[key].startsWith("—")) t[key] = "— " + t[key]; } }
+
 function setLanguage(language) {
   const content = translations[language];
   const isFeedbackPage = document.body.classList.contains("feedback-page");
