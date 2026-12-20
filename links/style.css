@@ -23,7 +23,7 @@ body::before {
   background-image: linear-gradient(#ffffff06 1px, transparent 1px), linear-gradient(90deg,#ffffff06 1px,transparent 1px);
   background-size: 44px 44px; mask-image: linear-gradient(#000,transparent 80%);
 }
-.profile-page { position: relative; width: min(100% - 32px, 556px); margin-inline: auto; padding: 32px 0 24px; }
+.profile-page { position: relative; width: calc(100% - 32px); max-width: 556px; margin: 0 auto; padding: 32px 0 24px; }
 .profile { text-align: center; margin: 0 0 20px; }
 .avatar { display: block; width: 104px; height: 104px; object-fit: cover; border-radius: 50%; border: 2px solid var(--cyan); padding: 3px; margin: 0 auto 14px; background: #111820; box-shadow: 0 0 0 6px #57d7f516; }
 h1 { margin: 0; font-size: clamp(1.9rem, 6vw, 2.5rem); font-weight: 800; letter-spacing: -.045em; line-height: 1.15; }
@@ -70,4 +70,7 @@ svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; s
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
   .link-card:hover { transform: none; }
+}
+@supports not selector(:focus-visible) {
+  .link-card:focus, button:focus, input:focus { outline: 3px solid var(--focus); outline-offset: 3px; }
 }
